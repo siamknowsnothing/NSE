@@ -1517,6 +1517,43 @@ their own checkpoints:
 Re-verified at 390/1440/1536px after both fixes — no regressions, zero
 console errors/warnings, zero horizontal overflow throughout.
 
+### Client-supplied reference preview match (same round, continued)
+The client sent a newer homepage preview image (hero + services crop,
+`preview.webp`, not committed to the repo). Compared it against the live
+build and made two real content/icon changes; declined a third (logo
+swap) pending client confirmation since it touches the actual brand
+asset:
+
+- **Hero trust row:** the preview shows "28+ Factories Served /
+  5.0★ Client Reviews / Government-Approved Licence" — swapping the
+  third slot (previously "Dhaka & Chattogram / 2 offices") for a rating
+  stat. Checked the `reviews` table first since the brief forbids
+  fabricating statistics: all 5 real client reviews currently on file are
+  5-star, so `$avgRating = round(array_sum(ratings)/count(ratings), 1)`
+  genuinely computes to 5.0 — this is a real, CMS-derived number, not a
+  hardcoded one, and it will move automatically if reviews with other
+  ratings are added later. Reordered the row to match the preview's
+  Factories → Reviews → Licence sequence; the stat is wrapped in
+  `<?php if ($avgRating): ?>` so it disappears cleanly if `show_on_home`
+  reviews are ever all removed (no empty/broken placeholder).
+- **Service-card icons:** Pest Control's icon redrawn as a clearer
+  head+legs insect silhouette (the previous radiating-line version read
+  as a sun/gear at card size, not a bug). Industrial Cleaning's icon
+  changed from a generic diagonal "expand" arrow (unrelated to cleaning)
+  to a factory/building silhouette, matching the card's own copy
+  ("factories, warehouses and large facilities") more precisely than the
+  preview's broom glyph would without guessing at an unfamiliar icon's
+  exact path data. General Cleaning's house icon already matched.
+- **Logo:** declined — the preview's icon (skyline silhouette + leaf,
+  blue-green gradient) doesn't match the real logo on file
+  (`assets/img/logo-icon.webp`: house + tree, green/blue). Asked the
+  client via AskUserQuestion whether this is an actual new approved logo
+  before touching it; answer was to keep the current logo. Left
+  untouched — swapping a brand mark on a guess would violate "preserve
+  existing functionality and client content."
+
+Verified at 390/1536px: zero console errors, zero overflow.
+
 ### Still open for a future session
 - §3 inner-page QA beyond the spot-checks already done this round
   (pest-control, about, company-profile, cleaning-service, treatments,
@@ -1538,4 +1575,6 @@ console errors/warnings, zero horizontal overflow throughout.
 3. Why Choose Us icons, 48px scroll-triggered floating buttons, D–L review
    against the brief
 4. Fix hero text/photo overlap and service-card caption overflow at
-   768px/1024px breakpoints (this round)
+   768px/1024px breakpoints
+5. Match client's reference preview: real 5.0★ trust-row stat, clearer
+   service-card icons (this round)

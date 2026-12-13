@@ -19,6 +19,7 @@ $generalCleaning = get_service_by_slug('home-cleaning');
 
 $clients = get_clients();
 $reviews = get_reviews(true);
+$avgRating = $reviews ? round(array_sum(array_column($reviews, 'rating')) / count($reviews), 1) : null;
 
 $heroMediaType = setting('hero_media_type', 'photo');
 $heroVideoMp4 = setting('hero_video_mp4_path');
@@ -83,13 +84,15 @@ include __DIR__ . '/app/partials/header.php';
             <div><strong><?= count($clients) ?>+</strong><span>Factories Served</span></div>
           </div>
         <?php endif; ?>
+        <?php if ($avgRating): ?>
+          <div class="hero__trust-item">
+            <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z"/></svg>
+            <div><strong><?= e(number_format($avgRating, 1)) ?>&#9733;</strong><span>Client Reviews</span></div>
+          </div>
+        <?php endif; ?>
         <div class="hero__trust-item">
           <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
           <div><a href="<?= e(base_url('company-profile')) ?>"><strong>Government-Approved</strong><span>Licence</span></a></div>
-        </div>
-        <div class="hero__trust-item">
-          <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          <div><strong>Dhaka &amp; Chattogram</strong><span>2 offices</span></div>
         </div>
       </div>
     </div>
@@ -166,7 +169,7 @@ include __DIR__ . '/app/partials/header.php';
           <img src="<?= e(base_url('assets/img/work/sewing-floor-fogging-lg.webp')) ?>" alt="" loading="lazy">
         </div>
         <div class="service-card__caption">
-          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M9 9l-4-2M9 13H3M9 17l-4 2M15 9l4-2M15 13h6M15 17l4 2M9.5 8c0-1.5 1-2.5 2.5-2.5s2.5 1 2.5 2.5"/></svg>
+          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2"/><path d="M8.5 5.5 6.3 3.3M15.5 5.5l2.2-2.2M12 9v10"/><ellipse cx="12" cy="14" rx="4" ry="5.5"/><path d="M8 10.5 4 9M8 14H3M8 17.5l-3.5 2M16 10.5 20 9M16 14h5M16 17.5l3.5 2"/></svg>
           <h3>Pest Control Services</h3>
           <p>Cockroach, rodent, termite, mosquito and other pest treatments.</p>
         </div>
@@ -180,7 +183,7 @@ include __DIR__ . '/app/partials/header.php';
           <img src="<?= e(base_url('assets/img/work/corridor-daylight-lg.webp')) ?>" alt="" loading="lazy">
         </div>
         <div class="service-card__caption">
-          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21 20 5M14 5h6v6M9 21H4v-5"/></svg>
+          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9l-6.5 4.5V9L9 13.5V4a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1Z"/><path d="M7 18v-3M12 18v-3M17 18v-3"/></svg>
           <h3>Industrial Cleaning</h3>
           <p>Professional cleaning for factories, warehouses and large facilities.</p>
         </div>
