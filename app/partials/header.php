@@ -1,0 +1,105 @@
+<?php
+/** @var string $pageTitle */
+/** @var string $metaDescription */
+/** @var string $currentPage slug used to mark the active nav item: home|pest-control|treatments|cleaning-service|about|company-profile|contact */
+$currentPage = $currentPage ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+(function () {
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js');
+  }
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle ?? setting('site_title')) ?></title>
+<meta name="description" content="<?= e($metaDescription ?? '') ?>">
+<?php if (!empty($metaRobots)): ?><meta name="robots" content="<?= e($metaRobots) ?>"><?php endif; ?>
+<?php
+$canonicalPath = $canonicalPath ?? (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$canonicalUrl = base_url(ltrim($canonicalPath, '/'));
+$ogImage = $ogImage ?? setting('logo_path');
+?>
+<link rel="canonical" href="<?= e($canonicalUrl) ?>">
+<meta property="og:site_name" content="NS Ecological Services">
+<meta property="og:type" content="website">
+<meta property="og:title" content="<?= e($pageTitle ?? setting('site_title')) ?>">
+<meta property="og:description" content="<?= e($metaDescription ?? '') ?>">
+<meta property="og:url" content="<?= e($canonicalUrl) ?>">
+<meta property="og:image" content="<?= e(base_url($ogImage)) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e($pageTitle ?? setting('site_title')) ?>">
+<meta name="twitter:description" content="<?= e($metaDescription ?? '') ?>">
+<meta name="twitter:image" content="<?= e(base_url($ogImage)) ?>">
+<link rel="icon" type="image/png" sizes="32x32" href="<?= e(base_url(setting('favicon_32_path'))) ?>">
+<link rel="icon" type="image/png" sizes="16x16" href="<?= e(base_url(setting('favicon_16_path'))) ?>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
+<script type="application/ld+json"><?= json_encode(organization_schema(), JSON_UNESCAPED_SLASHES) ?></script>
+<?php $ga4Id = trim((string) setting('ga4_measurement_id')); if ($ga4Id): ?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga4Id) ?>"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '<?= e($ga4Id) ?>');
+</script>
+<?php endif; ?>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href="<?= e(base_url('/')) ?>">
+      <img src="<?= e(base_url('assets/img/logo-icon.webp')) ?>" alt="NS Ecological Services logo" width="44" height="44">
+      <span class="site-header__brand-text">
+        <span class="site-header__brand-name">NS Ecological Services</span>
+        <span class="site-header__brand-tag">Pest Control &amp; Cleaning Solutions</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">
+      <span class="sr-only">Menu</span>
+      <span class="nav-toggle__bar"></span>
+      <span class="nav-toggle__bar"></span>
+      <span class="nav-toggle__bar"></span>
+    </button>
+
+    <nav class="site-nav" id="siteNav">
+      <ul>
+        <li><a href="<?= e(base_url('/')) ?>" class="<?= $currentPage === 'home' ? 'is-active' : '' ?>">Home</a></li>
+        <li class="has-submenu">
+          <button class="submenu-toggle" aria-expanded="false">Services</button>
+          <ul class="submenu">
+            <li><a href="<?= e(base_url('pest-control')) ?>" class="<?= $currentPage === 'pest-control' ? 'is-active' : '' ?>">Pest control</a></li>
+            <li><a href="<?= e(base_url('treatments')) ?>" class="<?= $currentPage === 'treatments' ? 'is-active' : '' ?>">Treatments</a></li>
+            <li><a href="<?= e(base_url('cleaning-service')) ?>" class="<?= $currentPage === 'cleaning-service' ? 'is-active' : '' ?>">Cleaning service</a></li>
+          </ul>
+        </li>
+        <li><a href="<?= e(base_url('about')) ?>" class="<?= $currentPage === 'about' ? 'is-active' : '' ?>">About</a></li>
+        <li><a href="<?= e(base_url('company-profile')) ?>" class="<?= $currentPage === 'company-profile' ? 'is-active' : '' ?>">Company Profile</a></li>
+        <li><a href="<?= e(base_url('contact')) ?>" class="<?= $currentPage === 'contact' ? 'is-active' : '' ?>">Contact</a></li>
+      </ul>
+      <div class="site-nav__actions">
+        <a class="btn btn--ghost" href="<?= e(tel_url()) ?>">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+          Call us
+        </a>
+        <a class="btn btn--whatsapp" href="<?= e(whatsapp_url($whatsappSuffix ?? '')) ?>" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.3-.1-.2 0-.4.1-.5.3-.3.6-.7.8-.9.2-.2.1-.4 0-.6-.1-.2-.7-1.7-1-2.3-.2-.6-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.2.3-.9 1-.9 2.3 0 1.4 1 2.8 1.1 3 .1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.6.5-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.3 0-.1-.1-.2-.4-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l4.9-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">

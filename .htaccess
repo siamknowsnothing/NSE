@@ -1,0 +1,40 @@
+RewriteEngine On
+
+# Force https + www (leave commented out until SSL is confirmed live on WebX)
+# RewriteCond %{HTTPS} off [OR]
+# RewriteCond %{HTTP_HOST} !^www\. [NC]
+# RewriteRule ^(.*)$ https://www.nsecologicalservices.com/$1 [R=301,L]
+
+# --- old WordPress URL redirects ---
+RewriteRule ^services/pest-control/?$ /pest-control [R=301,L]
+RewriteRule ^services/after-builders-cleaning/?$ /cleaning-service [R=301,L]
+RewriteRule ^end-of-tenancy-cleaning/?$ /cleaning-service [R=301,L]
+RewriteRule ^office-cleaning/?$ /cleaning-service [R=301,L]
+RewriteRule ^school-cleaning/?$ /cleaning-service [R=301,L]
+RewriteRule ^commercial-cleaning/?$ /cleaning-service [R=301,L]
+
+# --- pretty URLs ---
+RewriteRule ^pest-control/?$ services.php [L]
+RewriteRule ^cleaning-service/?$ cleaning.php [L]
+RewriteRule ^treatments/?$ treatments.php [L]
+RewriteRule ^treatments/([a-z-]+)/?$ treatment.php?slug=$1 [L,QSA]
+RewriteRule ^company-profile/?$ profile.php [L]
+RewriteRule ^about/?$ about.php [L]
+RewriteRule ^contact/?$ contact.php [L]
+RewriteRule ^privacy/?$ privacy.php [L]
+RewriteRule ^admin/style-guide/?$ admin/style-guide.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# --- block sensitive paths ---
+RewriteRule ^app/ - [F,L]
+RewriteRule ^database/ - [F,L]
+RewriteRule ^nsfiles/ - [F,L]
+
+# 404
+ErrorDocument 404 /404.php
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

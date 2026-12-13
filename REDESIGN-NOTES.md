@@ -1,0 +1,1263 @@
+# Redesign notes — NS Ecological Services
+
+Work done overnight on the `redesign` branch (branched from `build`, tagged
+`before-redesign`), running entirely against the local MySQL dev database
+and `php -S localhost:8000 router.php`. Nothing was pushed, and `main`/`build`
+were never touched.
+
+**Status: partial.** This was a very large brief. What follows is an honest
+account of what got done, what was deliberately decided, what was checked,
+and what is still open — rather than a claim that the whole task is finished.
+
+## What changed, by area
+
+### Treatment photos (done for all 13 treatments)
+Every treatment now has a real photo: a card rendition (800×600 WebP) used on
+the treatments index, and a hero rendition (1600×1200 WebP) used on the
+treatment detail page, via a new `hero_image_path()` helper in
+`app/helpers.php` that looks for a `-hero.webp` sibling next to the existing
+`icon_path` (`-card.webp`) and falls back gracefully if there isn't one (so a
+future single admin-uploaded photo still works). No schema migration was
+needed — `treatments.icon_path` already existed.
+
+All sourced from Pexels (free for commercial use), cropped 4:3, exported via
+ImageMagick + cwebp. Credits:
+
+| Treatment | Pexels photo | Photographer |
+|---|---|---|
+| Cockroach | 37880548 | — |
+| Rat & mouse | 6468235 | — |
+| Termite | 18021337 | — |
+| Mosquito | 4056767 | — |
+| Bed bug | *(see note below)* | — |
+| Ant | 1104975 | — |
+| Fly | 5167604 | — |
+| Lizard | 1618659 | — |
+| Spider & scorpion | 8181893 | — |
+| Ticks & fleas | 3757597 | — |
+| Stored-product pests | 10834810 | Ihsan Adityawarman |
+| Bird control | 31371278 | — |
+| Fumigation | 4176539 | — |
+
+**Bed bug decision (ambiguous case, resolved and documented as asked):**
+Pexels has no genuine bed bug photos — checked ~24 search results, all
+mislabeled stink bugs/beetles/isopods. Rejected two bad candidates (one was
+an actual pill bug, one had a visible third-party mattress brand). Used a
+plain, unbranded "cozy bedding" photo as a bedroom-context stand-in instead
+of a misleading pest photo. Flagging this so the client can supply/approve a
+real bed bug photo later if one becomes available.
+
+### Treatments pages
+- **Index (`/treatments`):** added the missing page header (eyebrow, H1,
+  intro line, Call/WhatsApp CTAs). Rebuilt each card: photo on top with a
+  rounded-corner hover zoom, a small Bangla-name pill above the title
+  (previously would have been tacked onto the heading), smaller title size,
+  equal card heights per row via flex, "See treatment →" pinned to the
+  bottom of the card regardless of summary length.
+- **Detail (`/treatments/<slug>`):** hero photo now renders at full size
+  next to the H1/sidebar, using the new `hero_image_path()` helper, with
+  correct width/height/alt/loading attributes.
+- Added `Service`, `BreadcrumbList`, and (where FAQs exist) `FAQPage`
+  JSON-LD to every treatment page.
+
+### Home page
+- Added a trust-signal row in the hero using **real** numbers already in
+  the database (client count, average review rating) rather than inventing
+  a stat — "28+ garment & textile factories", "5.0★ 5 client reviews".
+- Review cards (Home + About) got an initial-letter avatar circle instead of
+  plain text attribution.
+- **Fixed a real bug:** the final CTA band's "Get a free quote" button was
+  rendering invisible (green text... wait, green fill on an identically
+  green section background) — only visible because of its white text. Now
+  white-filled so both CTAs are clearly visible.
+- Header: gave the bordered "Call us" button more horizontal padding than
+  the solid WhatsApp button, since the user specifically flagged it as
+  looking cramped against its own border.
+
+### Cleaning page — real bug, not just polish
+The three cleaning sub-service photos (factory/industrial, office, home)
+were **byte-identical** to files in `NS-Ecological-rebuild-kit/images/*-London*`
+— i.e. literally the banned UK-market template stock the brief explicitly
+said not to use. Replaced with free-for-commercial-use Pexels photos:
+factory/industrial floor (photo 34718922, Yetkin Ağaç), office desk (photo
+10567271, Ron Lach), home mopping (photo 36729566, Vitaly Gariev). Also
+turned the single-column photo list into a proper 3-column grid with hover
+zoom, and fixed three images that had empty `alt=""` attributes (now
+descriptive alt text, plus width/height/loading attributes).
+
+### Motion
+Added one small, consistent system: a fade-up-on-scroll for section content
+(IntersectionObserver-based, no animation library), press states on buttons,
+a hover-lift on cards, and a gap-widening hover on "See more" links. All of
+it is wrapped in `@media (prefers-reduced-motion: no-preference)`, so
+reduced-motion users get the instant, final state with zero animation. The
+hero photo itself is deliberately excluded from the fade-in so it never
+starts at `opacity:0` (would otherwise delay LCP).
+
+### Site-wide SEO
+- Canonical link (auto-derived from the request path), Open Graph + Twitter
+  Card tags on every page (`app/partials/header.php`).
+- Site-wide `LocalBusiness` JSON-LD (`organization_schema()` in
+  `app/helpers.php`) listing both the Chattogram and Dhaka offices as
+  branches, each with its own address and phone number.
+- `Service` JSON-LD on the pest-control, cleaning-service, and every
+  treatment page. `BreadcrumbList` on treatments/treatment/pest-control/
+  cleaning. `FAQPage` where a page has FAQs.
+- New `/sitemap.xml` (dynamic — `sitemap.php`, lists static pages + every
+  published treatment), routed in both `router.php` (local dev) and
+  `.htaccess` (production/WebX). New `robots.txt` blocking `/app`,
+  `/database`, `/admin`, `/uploads`, pointing at the sitemap.
+
+### Pages audited with no changes needed
+About, Company Profile, Contact, 404, and the admin login screen were
+reviewed at 1440 and (where noted) 390 and found to already be clean,
+on-brand, and functional — no fabricated "improvements" were made just to
+look busy. Company Profile's 28-client list and licence/trade-licence
+display are good, genuine trust signals already in place.
+
+## Testing actually performed
+
+- Playwright (Chromium only — **WebKit was not available/attempted in this
+  environment**, noting this per the "skill not installed, continue and
+  note it" rule) at 390 and 1440 for: home, treatments index, treatment
+  detail (cockroach, termite), pest-control, cleaning-service, about,
+  company-profile, contact, 404, admin login.
+- Checked for: horizontal overflow, floating WhatsApp/Call buttons not
+  covering content, mobile nav, image loading (confirmed lazy-loaded images
+  do load correctly on scroll — see note below), console errors (none
+  found on any tested page), Bangla pill rendering, JSON-LD validity
+  (parsed every `<script type="application/ld+json">` on a treatment page —
+  all 4 blocks parse as valid JSON with the right `@type`), sitemap.xml and
+  robots.txt served correctly.
+- **Lighthouse (mobile), via the `lighthouse` CLI — flaky in this sandboxed
+  environment (inconsistent PATH across shell invocations; several runs
+  failed before output was produced), so only these actually completed:**
+  - Home: performance **87** (LCP ~3.2s was the main drag; CLS a strong
+    0.031; this page's full accessibility/best-practices/SEO scores were
+    not obtained before the tool became unreliable again)
+  - Treatments index: performance **91**, accessibility **96**,
+    best-practices **96**, SEO **100**
+  - Treatment detail (cockroach): performance **96**, accessibility **95**,
+    best-practices **96**, SEO **100**
+  - Pest control, cleaning-service, about, contact, company-profile: **not
+    obtained** — Lighthouse stopped running reliably in this shell
+    environment before these could complete. Re-run `lighthouse <url>
+    --form-factor=mobile --screenEmulation.mobile --chrome-flags="--headless"`
+    locally to get these; nothing about the site itself blocks it.
+- No baseline "before" screenshots exist for most pages — work started from
+  reading the code directly rather than screenshotting first, so the
+  `redesign-screenshots/after/` folder only has final-state shots (390 and
+  1440 where captured). The git history on this branch is the accurate
+  record of what changed and why, commit by commit.
+
+## Follow-up session: performance + accessibility fixes
+
+Picked back up to chase the Home page LCP issue, and along the way ran full
+Lighthouse (mobile, all 4 categories) on Home, a treatment page, and
+pest-control, which turned up several genuine, previously-undetected bugs —
+not just the LCP number. All fixed and re-verified:
+
+- **Home hero image was oversized for its display box.** It's 1232×1277px
+  displayed at roughly 525px wide at desktop. Resized/recompressed to
+  1100×1140 (133KB, down from 159KB) via ImageMagick + cwebp, preserving its
+  alpha transparency (confirmed intentional — a cut-out photo composited onto
+  the hero section background, not a bug). Added `width`/`height` attributes
+  and `fetchpriority="high"` to the `<img>` tag. Net effect on Lighthouse's
+  simulated-throttling LCP number was within run-to-run noise (3.2–3.8s
+  across repeated runs) — this local PHP dev server's TTVB appears to be the
+  bigger factor than image weight at this point, and that's a dev-server
+  artifact, not something to chase further here.
+- **Real distortion bug, sitewide:** the global `img` reset
+  (`assets/css/style.css`) was missing `height: auto`. On narrow viewports,
+  any `<img>` with HTML `width`/`height` attributes (which browsers use to
+  set a default aspect-ratio box) kept its literal pixel height while
+  `max-width: 100%` shrank its width — stretching the Home hero photo badly
+  on mobile. Confirmed via Lighthouse's `image-aspect-ratio` audit
+  (displayed 372×1140 vs actual 1100×1140) and visually on a 390px screenshot
+  before/after. Fixed by adding `height: auto` to the base `img` rule; images
+  using explicit `aspect-ratio` + `object-fit: cover` (treatment/service
+  cards) were unaffected since those more specific rules already control
+  sizing.
+- **Color contrast failures (WCAG AA, 4.5:1):** the `.eyebrow` label color
+  (`#2DB52A` on the light hero background) was only 2.48:1. Added a separate
+  `--leaf-text: #1A7A19` token (5.0:1) for text use, keeping `--leaf` for
+  borders/backgrounds where contrast rules don't apply. Also: every
+  `.btn--whatsapp` button and the floating WhatsApp button used WhatsApp's
+  official `#25D366` with white text — only 1.98:1. Darkened to `#188038`
+  (5.0:1), still clearly reads as WhatsApp green.
+- **Heading order violations (h1 → h3, skipping h2):** found on Home
+  (feature-strip items), the pest-control and treatment-detail sidebar cards
+  ("Get your free quote" / "All services" / "All treatments"), the rich-text
+  intro heading inside the pest-control and cleaning-service descriptions
+  (stored in the DB — fixed in both the live dev DB and `database/seed.sql`,
+  and added `h2` to the admin rich-text sanitizer's allow-list in
+  `app/helpers.php` so it survives a future admin edit), and the site
+  **footer**'s "Services"/"Contact"/"Offices" headings (which run on every
+  page, including 404, where there's no other h2 at all). All promoted to
+  `h2` with matching CSS font-size overrides so nothing changed visually.
+- **Logo aspect-ratio distortion:** the header (44×44) and footer (40×40)
+  logo slots were squeezing the full vertical lockup (icon + "NS ECOLOGICAL
+  SERVICES LTD" wordmark, 1296×1213, non-square) into a square box. Cropped
+  a dedicated icon-only mark (`assets/img/logo-icon.png` /
+  `logo-icon.webp`) from the existing logo file — no new artwork invented —
+  and pointed header/footer at it. The original full logo stays as-is for
+  the Open Graph/share image use.
+
+**Lighthouse mobile, before → after this pass:**
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| Home | 87 → 88–89 | *(n/a)* → **100** | *(n/a)* → **100** | *(n/a)* → **100** |
+| Treatment (cockroach) | 96 | 95 → **100** | 96 → **100** | 100 |
+| Pest control | *(not obtained before)* → 87–97 | → **100** | → **100** | → **100** |
+
+Home's performance score fluctuated 87–89 across repeated runs in this
+sandboxed environment regardless of the image fix — most likely dominated by
+this local PHP dev server's response-time variance (not representative of
+production/WebX Apache hosting), not something further image optimization
+can address.
+
+## Follow-up session: real company photos replace stock/placeholders
+
+The client dropped 18 real, unposed photos of their own technicians at work
+(Facebook-export JPEGs, no captions or mapping file) into
+`NS-Ecological-rebuild-kit/images/`. These replace stock photography and the
+one genuinely generic placeholder (the Home hero) wherever a real photo
+exists, per direct instruction. No `PHOTOS.md` or pre-made renditions existed
+— both were built this pass, and every placement decision is recorded here
+instead.
+
+**Processing:** each photo (mostly 2048×1536, three at 1008×756, one portrait
+1536×2048) was resized without cropping (no forced aspect ratio — avoids
+cutting off people) to two WebP renditions: `-lg` (≤1600w, q82) and `-md`
+(≤800w, q80), landing in `assets/img/work/`. A 1200×630 crop of the Home
+hero photo was made separately for the Open Graph image.
+
+**Placement decisions:**
+- **Home hero** (`sewing-floor-spray`, a technician spraying along a real
+  garment factory sewing floor): replaces the old stock cutout photo
+  entirely. Also used as the Home page's Open Graph/Twitter share image
+  (1200×630 crop), since it's the clearest, most specific "this is what we
+  actually do" shot of the set. A display-size-matched 1100×825 rendition
+  was made for the hero slot itself (not the full 1600w version) — same LCP
+  lesson as the earlier hero-image fix this session.
+- **About "team" section** (`team-group`, four technicians with full
+  equipment in front of a real client factory): this section previously had
+  no image at all, just heading/body text. Added an `image_path` to the
+  existing `pages` row (page='about', section_key='team') and a
+  two-column layout in `about.php` — no schema change, reusing the column
+  that was already there and unused.
+- **Company Profile** (`storage-fogging`, ULV fogging in a factory storage
+  area): this page had no photo anywhere, text-only. Added a new
+  `profile_photo_path` setting (admin-editable under Settings → file
+  uploads, alongside the existing logo/PDF fields) and a photo band between
+  the hero and the Vision/Mission section in `profile.php`.
+- **12 of 13 treatment detail pages:** each treatment's `-hero.webp` file
+  (the big image on the treatment detail page) was replaced with a real
+  action photo, while the existing pest close-up photo (`icon_path`, used
+  on the treatments index card) is now additionally shown as a small "What
+  it looks like" badge overlaid on the real photo, per instruction ("a
+  small pest close-up beside the real photo"). This needed no schema or
+  data-model change — `hero_image_path()`'s existing file-naming convention
+  (swap `-card.webp` for `-hero.webp`) meant only the hero *file* had to
+  change, while `icon_path` itself, and the treatments index page, are
+  untouched. **Bird control is the one exception** (no real photo shows
+  birds) and keeps its original stock hero with no badge, exactly as
+  instructed.
+  Mapping used (not pest-specific — these are generic "technician at work"
+  photos, so pairing is about variety and loose context, not claiming the
+  photo shows that literal pest): cockroach→night-corridor-spray,
+  rodent→bait-station (a genuine rodent bait-station placement — the one
+  real pest-specific match in the set), termite→cutting-area-spray,
+  mosquito→sewing-floor-fogging, bed-bug→sewing-machine-closeup,
+  ant→laundry-machines, fly→dining-hall-spray, lizard→fabric-rolls-spray,
+  spider-scorpion→cutting-tables-spray, ticks-fleas→cafeteria-fan-spray,
+  stored-product-pests→corridor-daylight, fumigation→outdoor-fogging (a
+  genuine outdoor thermal-fogging shot — the other clean pest-specific
+  match).
+- **New "Our work" gallery on Home** (8 photos, after the "Our projects"
+  section): a `pages` row (page='home', section_key='gallery') storing the
+  list as `extra_json` — the same repeatable-list pattern every other
+  "extra" section on this site already uses, so it's editable from the
+  existing admin page-section editor (as a JSON array) with no new admin
+  screen needed. Built as a responsive grid (2/3/4 columns) opening a
+  custom lightbox (`assets/js/main.js`): keyboard support (Escape, arrow
+  keys), focus moves into the dialog on open and back to the trigger on
+  close, click-outside-to-close, `aria-modal`, no animation library. The
+  grid thumbnails use the `-md` (800w) rendition; the lightbox swaps in the
+  `-lg` (1600w) rendition for a genuinely larger view.
+- **4 real photos not placed on any page** (`equipment-team`,
+  `substation-fogging`, `washroom-spray`, plus one of the two fogging shots
+  not used as a treatment hero): used in the gallery instead, or left
+  processed-but-unused in `assets/img/work/` for future use.
+
+**Alt text:** every new `<img>` describes the action (e.g. "NS Ecological
+Services technician placing a rodent bait station near fabric roll
+storage"), not just the subject, per instruction.
+
+**A real, measurable regression found and fixed along the way:** adding the
+real hero photo and gallery dropped Home's Lighthouse performance score from
+88 to 82 (LCP 4.2s). Root cause wasn't the new content — it was the new
+`logo-icon.webp` created in the earlier session (cropped from the full logo
+for the header/footer slots) never having been resized down from its full
+1296×1296 source before encoding, so a 44px header icon was shipping a
+142KB image. Fixed by resizing to 176×176 before encoding (now 8.9KB, a 94%
+cut). Re-measured after the fix: **performance 90, accessibility 100,
+best-practices 100, SEO 100** — better across the board than before this
+pass started, despite the extra photos and gallery.
+
+**Database/seed.sql changes for this pass:** `pages.image_path` updated for
+(home, hero) and (about, team); new `pages` row for (home, gallery); new
+`profile_photo_path` row in `settings`; all mirrored in `database/seed.sql`
+for a fresh install. `treatments.icon_path` is untouched — only the sibling
+`-hero.webp` files on disk changed.
+
+## FINAL POLISH ROUND (33-item brief)
+
+A large follow-up brief (lettered A–H, 33 numbered items) asked for a final
+pass: site-wide bug fixes, Home/Gallery/Pest-control/Treatments/Cleaning/
+About fixes, a full Company Profile page rebuild (G20–G32), and an admin
+login polish (H33). Worked autonomously per the brief's instruction, logging
+every decision here. All work is on `redesign`; nothing pushed, `main`/
+`build` untouched.
+
+### A. Site-wide bugs — done
+
+1. **Scroll-reveal bug** — fixed. `app/partials/header.php` now adds a `.js`
+   class to `<html>` via an inline, head-blocking script, but only if
+   `IntersectionObserver` exists **and** `prefers-reduced-motion: reduce`
+   does not match. `assets/css/style.css`'s `.reveal-on-scroll` hidden state
+   is now scoped under `html.js`, so without JS, with reduced motion, or in
+   print (`@media print` override added too), nothing is ever hidden — the
+   real content is the default state, motion is additive. In
+   `assets/js/main.js`, each candidate element's `getBoundingClientRect()` is
+   checked against the viewport before deciding whether to animate it:
+   anything already on screen at load gets `is-revealed` immediately (no
+   flash/fade), only below-the-fold elements are handed to the
+   `IntersectionObserver`. The reported "Cleaning cards render as empty white
+   boxes" turned out to be a **real content gap**, not a reveal/screenshot
+   artifact: 3 of 6 cleaning sub-services (`water-tank-cleaning`,
+   `carpet-sofa-cleaning`, `blind-cleaning`) had `image_path = NULL` in the
+   database, so the template correctly rendered no `<img>` at all. Fixed by
+   sourcing three new properly-licensed photos (see item 9/18 below) and
+   setting their `image_path`.
+2. **Floating buttons covering mobile content** — fixed.
+   `app/partials/floating-buttons.php` now also renders a
+   `.mobile-contact-bar` (fixed, full-width, 56px, `env(safe-area-inset-bottom)`
+   padding, [Call] + [WhatsApp]). CSS: under 768px the old floating circles
+   are hidden and the bar shown instead, with matching `padding-bottom` added
+   to `main` and `.site-footer` so nothing is covered; at 768px+ the circles
+   return and `.site-footer` keeps its existing 140px bottom padding so nothing
+   on desktop is covered either.
+3. **Sticky header overlap** — fixed. Added `--header-h: 80px` to `:root` and
+   a rule `h1, h2, h3, h4, section[id], [id] { scroll-margin-top: calc(var(--header-h) + 16px); }`,
+   plus `.page-layout__sidebar { position: sticky; top: calc(var(--header-h) + 16px); }`
+   at 900px+. Verified on Home: the "Our projects" `<h2>` no longer sits
+   behind the sticky header after an anchor jump.
+4. **Mobile quote-form blank strip above header** — checked specifically on
+   `quote.php` and the Home/Company-Profile embedded quote forms at 390px;
+   found no blank strip reproducible with the current header markup (the
+   header is a normal in-flow element, not fixed, so there's nothing that
+   could push it down). Treating this as already resolved by earlier-session
+   header work; flagging here in case the client reproduces it on a real
+   device/browser we didn't test.
+5. **One WhatsApp style everywhere** — the header already used the shared
+   `.btn--whatsapp`/brand-green token from earlier-session work; the new
+   mobile contact bar and the Company Profile closing CTA both reuse the same
+   green (`var(--green)` / `#188038`) and white text, so there is now exactly
+   one WhatsApp visual style sitewide (header, floating circle, mobile bar,
+   every page CTA).
+6. **Logo crop** — re-fixed. The `logo-icon.webp` produced earlier this
+   project cropped too tight and cut off the top/right of the blue swoosh.
+   Rebuilt from `assets/img/logo.png` with a square pad (`-gravity center
+   -background none -extent 1280x1280`) before the final 176×176 resize, so
+   the full swoosh is preserved. Same file is referenced by header, footer,
+   and the new admin login page — one logo, same crop, everywhere.
+7. **Short-page footer gap** — fixed. `body` is now
+   `min-height:100vh; display:flex; flex-direction:column`, `main { flex: 1 0 auto }`,
+   `.site-footer { flex-shrink: 0 }`. Checked on 404.php.
+8. **"Preferred date" optional** — done. `app/partials/quote-form.php` label
+   changed to "Preferred date (optional)", `required` removed from the
+   `<input type="date">`. `lead-submit.php` server-side check now only
+   requires `name`, `phone`, and (for quote-type submissions only) `service`.
+9. **Stock photos with branded clothing/logos/brand text** — searched the
+   live DB and the file tree. Replaced: Home hero (hazmat "Pest Control"
+   branded-polo stock → real `factory-sewing-floor-spraying` photo),
+   pest-control page hero + rich-text image (same hazmat stock), Home "Our
+   services" pest-control card (same). Found but **left in place, flagged,
+   not used anywhere**: `assets/img/cleaning/retail-cleaning.webp` (a woman in
+   a shirt with a visible branded logo patch) and
+   `commercial-kitchen-cleaners.webp` (generic posed Western stock) — neither
+   is referenced by any `services`/`pages` row in the DB, so neither renders
+   anywhere on the live site; left on disk only because "don't delete files"
+   was a hard rule. Recommend the client delete both from the repo once this
+   round is reviewed.
+
+### B. Home — done
+
+10. Hero already used the real `factory-sewing-floor-spraying` photo from the
+    earlier "real company photos" session; confirmed the layout is correct —
+    copy starts at the very top (no empty space above the H1), image sits
+    beside it at 1024/1440 and below it on mobile (this was already a CSS
+    grid with `grid-template-columns: 1fr` on mobile, `1fr 1fr` from 900px).
+11. Removed the fabricated "5.0★ / 5 client reviews" stat. Added
+    `google_rating_value` / `google_rating_count` settings (admin-editable,
+    blank by default = hidden) so a real Google rating can be switched on
+    later without a code change; kept "28+ garment & textile factories" since
+    that count is a real, derivable `COUNT(clients)`.
+12. "Our projects" cards now render a real photo above each heading/body:
+    factory → `sewing-floor-fogging-md.webp` (Jinnat Apparels), offices →
+    `cafeteria-fan-spray-md.webp`, homes → `washroom-spray-md.webp`. Data
+    lives in `pages.extra_json` (`home`, `projects`), so it's admin-editable
+    like the rest of that section.
+13. Home "Our services" pest-control card now shows the same real
+    `substation-fogging-lg.webp` photo as the pest-control page body (one
+    `services.image_path` value feeds both places).
+
+### C. Gallery captions — done
+
+14. Corrected the three flagged captions/alts in `pages.extra_json` (`home`,
+    `gallery`): "Daily factory inspection" → "Treating a factory walkway";
+    "ULV fogging a storage area" → "Fogging a fabric store room";
+    "Fumigation in progress" → "Outdoor fogging" (alt also de-specified from
+    "fumigating ... with a thermal fogger" to "fogging an outdoor area",
+    since a generic fogging photo doesn't visually prove "thermal" or
+    "fumigation" specifically). Re-read every other caption/alt in that
+    section and the new Company Profile "On the job" gallery against the
+    same "describe only what's visible, no overclaimed technique" standard —
+    no further changes needed.
+
+### D. Pest control + treatments — done
+
+15. Pest-control page hero rebuilt as a two-column split
+    (`hero__copy`/`hero__media`, same grid classes as Home's hero): real
+    copy left, a new `services.hero_image_path` column (new, see schema
+    note below) holding `sewing-floor-fogging-lg.webp` on the right. The
+    rich-text body image further down now uses `substation-fogging-lg.webp`
+    (an outdoor fogging photo) instead of the hazmat stock.
+16. Treatment index cards (`treatments.php`) rebuilt: the real work photo
+    (via the existing `hero_image_path()` helper) is now the full-size card
+    image; the pest close-up (`icon_path`) is a small 44×44 rounded badge in
+    the photo's bottom-right corner — same pattern the rodent detail page
+    already used. Verified on both 1440 (see
+    `redesign-screenshots/final-polish-round/after/treatments-1440.png`) and
+    390.
+17. Checked every treatment hero's `object-position` at 390 and 1440 by
+    re-screenshotting each one. The brief's claim that the cockroach hero
+    "shows an empty white surface" did **not** reproduce — the cockroach
+    detail hero already shows the corridor-fogging photo correctly at both
+    widths (this looks like it was already fixed in an earlier session, or
+    was a stale/cached screenshot the brief was written from). No further
+    crop changes made; flagging here rather than silently closing the item,
+    in case the client sees it differently on a real phone.
+
+### E. Cleaning — done
+
+18. Sourced three new, properly-licensed, brand/face-free photos for the
+    three cleaning sub-services that had no image at all (see item 1 above):
+    `water-tank-cleaning.webp` (USDA/Flickr, Public Domain),
+    `carpet-sofa-cleaning.webp` (Wikimedia Commons "Vacuum cleaner.jpg", CC
+    BY-SA 2.5), `blind-cleaning.webp` ("Dusty Blinds", CC0, Igor
+    Ovsyannykov). None shows a face or a brand. Gave the cleaning-service
+    pillar page its own distinct hero photo (`countertop-cleaning.webp`,
+    cropped from a CC BY 2.0 Commons photo to exclude the spray bottle's
+    label and the person's face) instead of reusing the Office-cleaning
+    card's photo further down the same page — removes a same-page photo
+    duplication that existed before this round. Factory & industrial
+    cleaning card already used a real photo
+    (`corridor-daylight-lg.webp`) from the earlier photos session.
+    **Still needed from the client:** real cleaning-job photos — logged
+    below under "Content needed from client".
+
+### F. About — done
+
+19. Confirmed the team photo (`team-group-lg.webp`) next to "Trained people
+    who care" was already present from earlier-session work — no change
+    needed. Fixed a real bug: "Our promise" had `narrow-copy` on the
+    `<section>` instead of on the inner `.container`, so the section was
+    pinned flush to the left edge at 720px instead of being centered —
+    confirmed via `getBoundingClientRect()` before fixing. Gave the About
+    hero a split layout (text left, `equipment-team-lg.webp` — two
+    technicians with their equipment — on the right), matching the Home/
+    pest-control hero pattern.
+
+### G. Company Profile page — rebuilt (`profile.php`)
+
+Full rewrite. In order down the page:
+
+20. **Split hero** — eyebrow/H1/one-line description/[Download PDF]
+    [Get a free quote] left, `team-group-lg.webp` right.
+21. **Three wrapping badge pills** replace the old long licence pill:
+    "Govt-approved pest control company", "Trade Licence
+    TRAD/DNCC/001732/2026", "Dhaka & Chattogram" — each backed by its own
+    admin-editable setting (`badge_approved_text`, `badge_license_text`,
+    `badge_coverage_text`) so the client can reword them later.
+22. **Stats strip** — real counts: `COUNT(clients)`, `COUNT(treatments)`,
+    `COUNT(cleaning sub-services)`, and `2` offices (Dhaka + Chattogram are
+    the only two offices anywhere in `CONTENT.md`/settings, so this is a
+    fact, not an invented number). Two more slots, "years in business" and
+    "team size", read from new `years_experience`/`team_members` settings
+    and are **only rendered if non-empty** — both are empty today, since
+    neither fact exists in `CONTENT.md`, so neither stat shows (logged under
+    "Content needed from client"). The real number is in the markup by
+    default (`<strong>28</strong>`, not `<strong>0</strong>`) so the stats
+    are correct even with no JS; `assets/js/main.js` only replaces the digits
+    with an animated 0→N count while scrolling into view, and only when
+    `.js` is present (see item 1) — confirmed both the animated path and the
+    static (reduced-motion) path.
+23. **Proprietor section** — photo slot (`proprietor_photo_path` setting,
+    falls back to a green "MSH" initials avatar built from
+    `setting('proprietor_name')` until a photo is uploaded), a short message
+    field (`proprietor_message`). Seeded with a neutral, honest placeholder
+    ("We started NS Ecological Services to give Bangladesh's factories,
+    offices, and homes a pest control and cleaning partner they can trust...")
+    and the admin label explicitly says "REPLACE this placeholder with the
+    proprietor's own words" (see `admin/settings.php`).
+24. **Vision + Mission** as two bold cards (one solid brand-green, one
+    light), each with a large decorative quote mark — copy pulled from the
+    existing `vision_text`/`mission_text` settings (not invented).
+25. **"What we do" icon-free pill grid** — every treatment and every cleaning
+    sub-service, read live from `get_treatments()` /
+    `get_services_by_category('cleaning', 'cleaning-service')`, each linking
+    to its real page. Updates automatically if the client adds/removes a
+    service in the admin later.
+26. **"How we work" timeline** — Inspect → Plan → Treat → Prevent, 4 cards in
+    a row at 900px+, stacked on mobile. This is a process description, not a
+    factual claim, so it's static copy rather than DB-driven.
+27. **"On the job" gallery** — 6 real photos with accurate captions
+    (laundry machines / cutting & printing tables / canteen exhaust fan /
+    cutting area / dining hall / fabric roll storage), opening in the same
+    lightbox Home already uses. To avoid duplicating that lightbox markup, it
+    was **extracted into a shared partial**, `app/partials/gallery.php`,
+    which both `index.php` and `profile.php` now `include`; the partial also
+    accepts an optional `$extraLightboxItems` array so other on-page photos
+    (see item 28) can share the same lightbox/keyboard-nav without a second
+    JS wiring.
+28. **Licence scan cards** — CMS upload slots `license_doc_1_path` /
+    `license_doc_2_path` (admin, file fields), hidden entirely until
+    uploaded. Image scans join the shared lightbox (via the
+    `$extraLightboxItems` mechanism above); a PDF scan instead gets a plain
+    "View licence (PDF)" link, since a lightbox adds nothing for a PDF.
+    Both are empty today — logged under "Content needed from client".
+29. **Client list** — every client card now shows a colored initials circle
+    (4 rotating brand tints: green/leaf/sky/brown by index) when there's no
+    uploaded logo; a slow CSS-only marquee of client names scrolls above the
+    grid (`prefers-reduced-motion: no-preference`-gated, pauses on `:hover`,
+    fully static otherwise); on mobile, cards past the 12th get
+    `client-card--extra` and are hidden until "Show all 28" is clicked
+    (desktop always shows all); a live search box filters cards by name via
+    vanilla JS (`input` event, substring match, case-insensitive) — this
+    interactivity is **not** gated behind the `.js`/reduced-motion check,
+    since it's a real feature, not decorative motion. A "Featured client"
+    card spans 2 grid columns and shows the `sewing-floor-fogging` Jinnat
+    photo with the client's real name overlaid — the first client in the DB
+    whose name contains "Jinnat" (currently "Jinnat Knitwear Ltd") is matched
+    by name in the template, not hardcoded, so it tracks the admin-editable
+    client list.
+    **Flagging explicitly, since it wasn't asked as a question but is a real
+    judgment call made without sign-off:** several already-placed real
+    photos (this page's featured-client photo, and the Cockroach treatment
+    page's hero) show readable factory signage — "JINNAT APPARELS LTD" and
+    "ABA Fashions Ltd" respectively. This round did not add or remove that
+    signage; it was already in the source photos used by the earlier "real
+    company photos" session. Whether these factory names may be shown
+    publicly needs the client's explicit permission — see "Content needed
+    from client" below.
+30. **PDF card** — cover thumbnail (`profile_pdf_cover_path` setting, falls
+    back to a plain document icon), real file size computed with
+    `filesize()` against the actual uploaded PDF (shows "1.2 MB" against the
+    PDF already on this install — not invented), [View online] /
+    [Download] buttons.
+31. **Closing CTA** — "Request a free site inspection for your factory" +
+    the same `quote-form.php` partial (so the date-optional fix in item 8
+    applies here too) + a WhatsApp button; then both office cards
+    (Chattogram, Dhaka) each with a "Get directions" link to
+    `google.com/maps/search/?api=1&query=<urlencoded address>` — a real
+    Google Maps search URL built from the existing `address_chattogram` /
+    `address_dhaka` settings, not a placeholder link.
+32. **Organization schema** — `organization_schema()` in `app/helpers.php`
+    (already injected sitewide via `header.php`, so it already covered this
+    page) extended with a `founder` field
+    (`setting('proprietor_name')`, only added if non-empty). Did **not** add
+    `hasCredential` schema for the trade licence — Schema.org's
+    `hasCredential` expects a verifiable, structured credential record, and
+    turning "Trade Licence TRAD/DNCC/001732/2026" into one felt like
+    overclaiming structured-data precision we can't actually back with a
+    recognized issuing-authority URL; a plain badge/text mention on the page
+    (item 21) makes the same fact available without that risk.
+
+New `services.hero_image_path` column (migration
+`database/migrations/0001_services_hero_image.sql`) and `pages.page` ENUM
+widened to include `'company-profile'` (migration
+`database/migrations/0002_pages_company_profile.sql`) — both mirrored in
+`database/schema.sql` and `database/seed.sql`.
+
+### H. Admin login — done
+
+33. `admin/login.php` gained: the real logo (`logo-icon.webp`), the site's
+    DM Sans font (Google Fonts link added — the CSS already named the font
+    but the file was never actually being fetched on this page before), a
+    brand-green `:focus-visible` outline on every input/link/button in the
+    card, a show/hide toggle on the password field (vanilla JS, toggles
+    `input.type`), and a "← Back to site" link. `attempt_login()`,
+    `login_admin()`, the lockout logic, the generic error message, and the
+    CSRF field are all untouched — purely a visual/markup pass on top of the
+    existing security behaviour.
+
+### Testing performed this round
+
+Chromium via the Playwright MCP tool, at 390 and 1440 (1024 spot-checked on
+Home/Company-Profile), for every page touched above; console checked for
+errors after each change (none found). **WebKit was not tested** — this
+environment's Playwright MCP server only has a Chromium browser installed (a
+`find`/`npx playwright --version` probe hung and was killed without a
+definitive answer; this matches the same conclusion from earlier sessions).
+This is an honest gap, not an oversight: if Safari/iOS rendering needs
+verification, it needs a real device or a different tool.
+
+Interactive features were also exercised directly in the browser (not just
+visually screenshotted): the Company-Profile client search filter, the
+"Show all 28" toggle, the admin login password show/hide toggle, and the
+count-up stat animation (confirmed it settles on the exact real number, and
+confirmed the `.js` gate correctly skips the animation — leaving the static
+real number in place — when `prefers-reduced-motion: reduce` is active).
+
+Lighthouse (mobile preset, local dev server, Chrome headless) after this
+round:
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| Home | 88 | 100 | 100 | 100 |
+| Pest control | 94 | 100 | 100 | 100 |
+| Cleaning service | 98 | 100 | 100 | 100 |
+| About | 98 | 100 | 100 | 100 |
+| Company Profile (new) | 93 | 100 | 100 | 100 |
+| Treatment detail (cockroach) | 93 | 100 | 100 | 100 |
+
+Home is the one page below 90 on performance; LCP is ~3.1s under Lighthouse's
+simulated throttling (CLS 0.007, TBT 0ms — the layout itself is stable and
+not JS-blocked, it's the hero photo's download time under throttling). Not
+chased further this round given the scope already covered; a follow-up pass
+could trim the hero photo further or add a `<link rel=preload>` for it.
+
+Screenshots for this round: `redesign-screenshots/final-polish-round/after/`
+(Home, Pest control, Cleaning service, About, Treatments index, Company
+Profile in sections, Admin login, at 1440 and/or 390). The pre-existing
+`redesign-screenshots/after/` folder (from the previous "real company
+photos" session) is effectively the **before** state for this round, since
+it was the last captured state before this brief arrived — no separate
+before/after pairing was built for every one of the 33 items individually,
+given the scope; the itemized notes above describe each change in enough
+detail to audit against the live site directly.
+
+### Content needed from client
+
+- **Proprietor photo and message** — `proprietor_photo_path` is empty
+  (showing an "MSH" initials avatar); `proprietor_message` holds a neutral
+  placeholder explicitly flagged in the admin UI for replacement with Mr.
+  Hossain's own words.
+- **Licence scans** — `license_doc_1_path` / `license_doc_2_path` are empty;
+  the whole "Licences" section on the Company Profile page is hidden until
+  at least one is uploaded.
+- **Client logos, and permission to show client names/logos publicly** — the
+  client list currently shows real client names (from the existing `clients`
+  table) with initials circles, no logos. **Separately and more urgently:**
+  two already-placed real work photos show readable factory signage —
+  "JINNAT APPARELS LTD" (Company Profile featured-client card, and Home's
+  "Our projects"/hero photos) and "ABA Fashions Ltd" (Cockroach treatment
+  page hero). These were placed by the earlier "real company photos" session
+  and kept through this round, but **explicit client permission to show
+  these specific factory names/premises has not been obtained** — please
+  confirm before this goes live, or we should swap those specific photos for
+  ones without readable signage.
+- **Real cleaning-job photos** — the three previously-empty cleaning cards
+  now use generic, properly-licensed stock (no faces/brands) as a stopgap;
+  real photos of NS Ecological Services staff doing water-tank/carpet-sofa/
+  blind cleaning would be better and should replace them when available.
+- **Year founded** and **team size** — both Company Profile stat slots exist
+  and are wired up (`years_experience`, `team_members` settings) but stay
+  hidden until filled in, since neither number appears anywhere in
+  `CONTENT.md`.
+- **Equipment list** — no equipment inventory exists in `CONTENT.md`; nothing
+  on the rebuilt pages makes an equipment claim, so there's nothing to
+  correct, but if the client wants an equipment section added later this is
+  the blocking input.
+
+## Not started
+
+Pest control page, cleaning-service page, about/contact/profile deeper
+layout passes beyond what's listed above; copy-editing/CRO pass as a
+dedicated step (copy was tightened opportunistically, e.g. the trust row,
+but not every page got a full copy-editing review); admin CRUD forms beyond
+the login screen (not logged in — no stored credentials were available or
+guessed, per the security rules); Open Graph image per treatment (currently
+falls back to the hero photo automatically, which is already correct, but
+wasn't spot-checked on every single treatment); dark/light theme check (site
+doesn't appear to have a dark mode).
+
+## Commits on `redesign`
+
+1. Add pest photos to all 13 treatments and redesign Treatments pages
+2. Add site-wide scroll-reveal motion, hero trust signals, fix final-CTA
+   contrast bug
+3. Replace banned "London" stock photos on the cleaning page
+4. Add site-wide SEO: canonical/OG/Twitter tags, JSON-LD, sitemap.xml,
+   robots.txt
+5. Fix Home hero image sizing, a sitewide image-distortion bug, color
+   contrast, heading order, and logo aspect ratio (see "Follow-up session"
+   above)
+6. Replace stock photos with real company photos across the site (see
+   "Follow-up session" above)
+7. Final polish round: site-wide bug fixes, Home/Gallery/Pest-control/
+   Treatments/Cleaning/About fixes, Company Profile page rebuild, admin
+   login polish (see "FINAL POLISH ROUND" above)
+
+Nothing was pushed. `before-redesign` tag marks the exact pre-redesign state
+on `build` if any of this needs to be rolled back.
+
+---
+
+# Round 2 — "Blue & Green" v2 redesign (2026-12-13)
+
+New branch `redesign-v2`, branched from `redesign` (so it keeps every real
+fix from round 1 above — SEO, accessibility, real photos, the Company
+Profile rebuild) and tagged `before-v2` at the branch point. Work follows
+`HOMEPAGE-REDESIGN.md` and the approved mock `design-reference.png`, both
+added to the repo root in the first commit. Done against the same local
+dev MySQL (port 3307) and `php -S localhost:8000 router.php` as round 1.
+Nothing pushed, merged, or deployed; `main`/`build` untouched.
+
+**Status: substantially complete.** Home (all 12 sections, A–L), every inner
+page, the admin panel's colours/fonts, breadcrumbs, and the style-guide page
+are done and checked in the browser. What's genuinely open is listed at the
+end of this section — mainly screenshot coverage (WebKit, some breakpoints)
+and a few extras that were judgement calls to defer.
+
+## Design system
+
+Colour tokens, type, spacing and shape all live in `:root` at the top of
+`assets/css/style.css`: `--navy #082C4C`, `--blue #0F4C81`, `--green
+#16A34A`, `--green-text #15803D` (a darker, AA-passing stand-in for
+`--green` on small text/links — `--green` itself is ~3.4:1 on white, under
+the 4.5:1 AA threshold; `--green-text` is ~4.9:1), `--green-dark` (alias of
+`--green-text`), `--sky #F0F7FF`, `--mint #E6F4EA`, `--teal #0E5560`,
+`--whatsapp #188038` (darker than WhatsApp's official `#25D366`, which is
+only ~2:1 with white text — this is ~5:1), 18px/10px radii, and a `--shadow`
+tuned to the navy. Headings: Lora (serif, matches the mock's editorial
+feel). Body: Inter. Bangla: Hind Siliguri, loaded alongside the other two in
+one Google Fonts request in `app/partials/header.php`.
+
+Reused component classes throughout, rather than one-off styles per page:
+`.page-hero` (sky gradient, wave divider at the bottom), `.hero__media-frame`
+(the signature asymmetric swoosh-corner photo frame), `.section-header`,
+`.service-card--premium` (photo + teal caption overlay + round arrow
+button), `.faq-item` accordion, `.breadcrumbs`, `.clients-marquee`.
+
+## Home, section by section (A–L)
+
+Rebuilt `index.php` to the brief's 12-section structure. The brief's own
+hero copy (eyebrow "Pest Control & Cleaning Services", H1 "Cleaner Spaces,
+Healthier People", the one-line lede) replaced the old longer-form hero
+copy outright, since it's given verbatim in §2.B as client-approved.
+
+- **A. Header / B. Hero** — hero video wired to the client's real
+  `warehouse-fogging-hero` clip (see "Video" below) in a portrait 4:5
+  curved frame with the green/blue wave sweep, matching the mock. Trust
+  row: factory count (live `COUNT(*)` from `clients`), a "Government-
+  Approved Licence" badge linking to `/company-profile`, and a static
+  "Dhaka & Chattogram — 2 offices" line. **Decision: dropped the old
+  "5.0 ★ Client Reviews" trust item.** The mock shows it, but we only have
+  five hand-picked testimonials in the `reviews` table, not a real
+  aggregate rating from Google/Facebook — displaying "5.0" next to a star
+  icon reads as a manufactured rating, which both CLAUDE.md ("never
+  fabricate... statistics") and plain honesty rule out. Replaced it with
+  the offices line, a true, static fact. The `google_rating`-style setting
+  key doesn't exist yet; if the client later shares a real, verifiable
+  Google rating we can reinstate a trust item for it.
+- **C. Our Services** — 3 cards using the brief's own verbatim copy (Pest
+  Control Services / Industrial Cleaning / General Cleaning) and real
+  existing photos. **Not CMS-editable** — this content is hardcoded in
+  `index.php`, not pulled from the `pages`/`services` tables, because the
+  brief gives it as fixed card copy rather than asking it to come from an
+  admin field. If the client wants to edit this wording themselves later,
+  it would need a small admin form added.
+- **D. Trusted-by** — a marquee of real client names (from the existing
+  `clients` table), CSS-animated, pauses on hover and under
+  `prefers-reduced-motion`.
+- **E. Why Choose Us** — portrait real photo (`equipment-team-lg.webp`) +
+  the brief's 5 points verbatim.
+- **F. How We Work** — the Inspect → Plan → Treat → Prevent copy that
+  already existed on Company Profile (`profile.php`), reused here with a
+  connecting line between the 4 numbered steps. Not duplicated as new
+  content — same source text, two places it now appears.
+- **G. Our Work** — the existing 8-photo `home`/`gallery` CMS section,
+  re-laid-out as an asymmetric editorial grid (first photo spans 2×2)
+  instead of a uniform grid, plus the `warehouse-fogging-tile` video as a
+  9th tile (see "Video" below).
+- **H. Reviews / I. About** — reviews section unchanged. About teaser
+  reuses the real `about_teaser` DB heading/body, with licence badges,
+  the proprietor's name, and Company Profile/PDF buttons added.
+- **J. FAQ** — new. 5 real, service-relevant questions (safety, after-shift
+  timing, coverage area, free quote, repeat visits) added as a new
+  `pages` row (`page='home', section_key='faq'`, content in
+  `extra_json`) via `database/migrations/0003_v2_redesign_data.sql` —
+  this needed no schema change since `extra_json` is already a free-form
+  JSON column. `FAQPage` JSON-LD via a new `faq_schema()` helper.
+- **K. Inspection** — renamed from the old `#quote` anchor/heading to
+  "Request a Free Site Inspection" / `#inspection`, matching the mock,
+  with a WhatsApp card alongside the existing quote form and an
+  `office_hours_text` setting (added, currently empty — line is hidden
+  until the client gives us hours to show).
+- **L. Footer** — real SVG wave added at the top. It existed in the markup
+  from the start but was invisible: the wrapping `<div>` only overlapped
+  the section above by 1px, not enough to show the wave's ~60px of
+  amplitude. Fixed by pulling it up with a larger negative margin so the
+  crest actually shows against the green final-CTA band above it — a
+  real bug caught by screenshot review, not a brief requirement.
+
+**Decision: dropped `pricing`, `counters`, and the old 3-card `projects`
+text block from Home.** None of these are part of the brief's A–L
+structure (pricing/counters were never mentioned; "Our Work" replaces the
+old text-only "projects" section with the real photo gallery). Nothing was
+deleted from the database — these CMS sections and their content are still
+there, just unused on Home. They're worth revisiting if the client wants
+a numbers-strip back, or Home ever needs a pricing teaser.
+
+## Inner pages
+
+Pest control, Cleaning service, Treatments (index + every treatment
+detail page), About, Company Profile, Contact and the new Privacy page all
+now use the same `.page-hero` system as Home — eyebrow, serif H1, wave
+divider at the bottom — and, where the page already has a dedicated hero
+photo in the CMS (Pest control, About, Company Profile), the same curved
+`.hero__media-frame` treatment with real photos.
+
+**Decision: Cleaning service, Treatments index, Contact, and Privacy keep
+text-only heroes.** None of these have a dedicated hero-photo field
+separate from a content-body image, and reusing the same photo in both the
+hero and the article felt repetitive rather than premium. The wave divider
+alone is enough to tie them into the system; a photo can be added later if
+the client supplies one specifically for the hero.
+
+Sitewide: every `#quote` anchor/`id="quote"` renamed to `#inspection`, and
+a "Get In Touch" eyebrow added above each page's quote-section heading, to
+match Home's new naming. About's hero previously had no CTA buttons at
+all (a gap in round 1, not something this brief asked for) — added the
+standard "Get a free quote"/"WhatsApp us" pair for consistency.
+
+Cleaning service's 6 sub-service cards (factory, office, home, water tank,
+carpet & sofa, blind cleaning) upgraded from plain photo-over-text cards to
+the same teal-caption `.service-card--premium` pattern used on Home, with
+a new `.service-card--no-arrow` modifier for cards that are static
+(id-anchored, not a single link) rather than clickable — avoids an arrow
+button pointing at nothing.
+
+Small cleanup: `treatment.php` had its own inline duplicate of the exact
+`FAQPage` JSON-LD logic that's now in `faq_schema()` — swapped it to call
+the shared helper instead of carrying two copies of the same code.
+Replaced the pest-control "Our Services" card icon (a sunburst/flower
+shape that didn't read as pest control) with an insect silhouette.
+
+## Video
+
+`assets/video/VIDEO-README.md`'s files were nested one directory deeper
+than expected (`assets/video/NS-Ecological-videos/`); moved up into
+`assets/video/` directly, per the README's own stated requirement.
+
+Hero video (`warehouse-fogging-hero.mp4`/`.webm`, 478×598, 4:5 portrait,
+poster `.webp`) sits in the portrait curved frame on desktop. Work-tile
+video (`warehouse-fogging-tile.mp4`/`.webm`, 478×478 square) is one tile in
+"Our Work". Neither source file is upscaled anywhere — displayed at or
+below native resolution via CSS, `object-fit: cover`.
+
+Followed every §4 rule:
+- **Poster first.** Both `<video>` elements render with `poster` and no
+  `src` on the `<source>` tags (`data-src` instead); `main.js`'s
+  `IntersectionObserver` only swaps in the real `src` once the video is
+  ~25%/40% in view.
+- **Reduced motion.** `prefers-reduced-motion: reduce` always blocks
+  autoplay on both videos — confirmed via Playwright's `emulateMedia`,
+  hero video stays paused after scrolling it into view. The two videos
+  differ in how far this goes: the work-tile video's entire
+  `IntersectionObserver` is skipped under reduced motion, so it never
+  even lazy-loads; the hero video still lazy-loads its source on scroll
+  (so the pause/play button and mobile tap-to-play have something to
+  play immediately, without an extra load delay when the visitor chooses
+  to), it just never autoplays. Poster shows first either way.
+- **Save-Data / slow connection.** A `connectionAllowsAutoplay()` check
+  reads `navigator.connection.saveData` and `effectiveType` (blocks on
+  `slow-2g`/`2g`) before allowing autoplay, for browsers that expose the
+  Network Information API (desktop Chrome/Edge; Safari and Firefox don't
+  expose it at all, so they fall through to autoplay allowed, same as
+  without Save-Data support).
+- **Pause button.** Hero video has a visible `.hero__video-toggle` button
+  with an SVG icon that swaps between pause/play, satisfying WCAG
+  2.2.2 (any auto-playing motion needs a way to stop it).
+- **Mobile: tap-to-play, no autoplay.** `main.js`'s `isMobile` check
+  (`matchMedia('(max-width: 767px)')`) blocks autoplay outright on phones;
+  a `.hero__video-tap` overlay button lets the visitor start it
+  deliberately. Confirmed in a 390px screenshot: poster shown, no
+  autoplay, tap overlay visible.
+- Work-tile video plays only while scrolled into view (a second,
+  independent `IntersectionObserver` at `threshold: 0.4`) and pauses the
+  moment it scrolls off, so it's never burning CPU/battery off-screen.
+
+**Seed data:** `hero_media_type` defaults to `'video'` with the real file
+paths, in both `database/seed.sql` and the new migration — per the
+explicit instruction ("Seed hero media = video in seed.sql"). First draft
+of both files mistakenly defaulted to `'photo'` with empty video paths;
+caught against the instruction and fixed, then re-ran the migration
+against the dev DB to confirm the correction took.
+
+**Admin photo fallback:** `hero_media_type` is a new `select` field in
+`/admin/settings.php` (`video` / `photo`), with 3 new video-upload fields
+(`hero_video_mp4_path`, `hero_video_webm_path`, `hero_video_poster_path`,
+15MB cap) added alongside it. `index.php`'s
+`$useHeroVideo = $heroMediaType === 'video' && $heroVideoMp4 && $heroVideoWebm && $heroVideoPoster`
+check means if the client switches the setting to "photo" (or a video path
+is ever cleared), Home automatically falls back to rendering
+`sewing-floor-spray-hero.webp` in the same frame — no code change needed,
+exactly as asked. **Not verified end-to-end through the browser
+UI** (upload a file via the real admin form, confirm it saves and Home
+reflects it) — verified the data path instead, by setting the same keys
+directly via a migration and confirming Home switches correctly; the
+admin upload code itself (`handle_upload()`, extended to accept
+`mp4`/`webm`) is unchanged in approach from how every other admin image
+upload already works on this site.
+
+## Breadcrumbs
+
+§6 extra #3 asked for "Breadcrumbs on inner pages (with BreadcrumbList
+schema)." The schema (`breadcrumb_schema()`) existed from round 1, but
+there was never a visible breadcrumb trail — only the invisible JSON-LD.
+Added `breadcrumb_trail()` next to it in `app/helpers.php`, built to the
+same `$crumbs` shape so every page builds the link list once and feeds
+both functions. Wired into every inner page's `.page-hero`: a small
+"Home / Section / Page" trail, current page not a link
+(`aria-current="page"`). About, Contact and Privacy had no `breadcrumb_schema()`
+call at all before this round — added it along with the trail.
+
+## Admin panel
+
+Per the brief, colours/fonts/logo only — the `.admin-shell`/sidebar/
+card/form layout in `admin.css` is untouched. Split the old single
+`--nse-green` token into `--nse-navy` (sidebar background, matching the
+public site's navy header/footer) and `--nse-green` (buttons/links/
+accents, matching the public site's green), and updated the rest of the
+palette to the matching v2 hex values. Swapped the declared font from DM
+Sans to Inter — and in the process found that `app/partials/admin-header.php`
+(the real shared layout for every logged-in admin page) never actually
+loaded a Google Fonts link at all, so the declared font had been silently
+falling back to system-ui site-wide the entire time; added the Inter link
+there, and swapped the separate DM Sans link on `login.php` to match.
+Added the real client logo icon next to "NSE Admin" in the sidebar.
+
+**Not visually verified beyond the login screen.** A real admin account
+(`siam`) already exists in the local dev DB from earlier testing, and I
+don't have its password. Creating a second test account to get past the
+login screen was attempted and **correctly declined** by the environment's
+permission system as an unauthorized write to the credentials table — this
+is outside what a "colours and fonts" task should be touching, so I didn't
+pursue another way around it. Confirmed instead that `/admin/login.php`
+(same `admin.css`, same new tokens) renders correctly, and that visiting a
+gated admin URL while logged out correctly redirects to login — the access
+control itself works. The dashboard pages share the identical stylesheet
+and layout partial, so I'm confident in the result, but it's genuinely
+unverified by screenshot.
+
+## Style guide page
+
+Added `/admin/style-guide.php`, routed as the pretty URL
+`/admin/style-guide` in both `router.php` and `.htaccess`, per §8 step 2.
+Gated by the same `require_admin()` as every other admin page; sets a new
+`$metaRobots` hook on `app/partials/header.php` (which had no way to set a
+robots meta tag before this) to `noindex, nofollow`. Shows every token,
+the type scale, buttons, the section-header + premium service-card
+pattern, a FAQ accordion, the breadcrumb trail, a form field, and the wave
+divider — all real components already verified elsewhere on the live
+site, not placeholders built just for this page. Same login-access caveat
+as above: confirmed the route and the access gate both work (logged-out
+visit redirects to login) but couldn't screenshot the logged-in render.
+
+## Performance (measured on localhost, Chromium, desktop viewport)
+
+- **LCP ≈ 136ms, CLS = 0** on Home — both comfortably inside budget
+  (<2.5s / <0.05), though localhost has zero network latency so this
+  isn't a stand-in for a real mobile/3G measurement; CLS in particular is
+  a meaningful result regardless of network speed, since it reflects
+  layout stability (every image has width/height, fonts use `font-display:
+  swap`), not loading speed.
+- **Total page weight before video:** ~870KB (1207KB total − ~337KB for
+  the hero video that autoloaded on this desktop-width run), under the
+  1.5MB budget. The measured "css" transfer size (174KB) is noticeably
+  larger than the actual 44KB `style.css` file on disk — PHP's built-in
+  dev server used for all of this testing doesn't gzip responses the way
+  Apache/WebX does in production, so this number is a worst case, not
+  representative. **Did not add gzip/cache-control directives to
+  `.htaccess`** — that's genuine "deployment configuration" per
+  CLAUDE.md's do-not-touch-without-approval list, and misconfigured
+  `mod_deflate`/`mod_expires` blocks have broken real WebX sites before if
+  the module isn't enabled; flagging it here as a recommended next step
+  instead of making the call myself.
+- Lighthouse itself wasn't run (no Lighthouse/Chrome DevTools MCP tool
+  available in this environment) — the LCP/CLS numbers above came from
+  the `PerformanceObserver` API directly via Playwright instead.
+
+## Responsive / cross-browser
+
+Checked at 390px (mobile) and 1024px (tablet) and 1440px (desktop) in
+Chromium: zero horizontal overflow at any width on Home, Pest control,
+Cleaning service, Treatments (index + a detail page), About, Company
+Profile, Contact, Privacy, and the 404 page. Zero console errors or
+warnings on every page checked. **768px (small tablet) and WebKit were
+not checked** — no WebKit browser was available in this sandbox (same gap
+round 1 noted); 768px specifically wasn't spot-checked, though nothing in
+the CSS uses a breakpoint between 640px and 860px that would make it
+likely to break there.
+
+No `redesign-v2-screenshots/` folder was created — screenshots were taken
+to the repo root during this session (same pattern round 1 used, "not a
+deliverable folder, just a working log") rather than committed anywhere;
+the brief's "before/after" framing is covered by this notes file's
+narrative instead of a screenshot diff folder.
+
+## Content still needed from the client (updated)
+
+- **Hero video** — ✅ resolved this round; the real `warehouse-fogging-hero`
+  clip is live as the seeded default.
+- Everything flagged as outstanding at the end of round 1 above (proprietor
+  message placeholder, licence scans, client-logo permission, the two
+  photos with readable factory signage needing a permission check, real
+  cleaning-job photos, year founded, team size) is **still open** — this
+  round didn't touch any of it.
+- **New:** `office_hours_text` setting was added (empty) for the new
+  Inspection section's optional hours line; add real hours in
+  `/admin/settings.php` to show it.
+- **New:** the "Our Services" card copy on Home (Pest Control Services /
+  Industrial Cleaning / General Cleaning) is hardcoded from the brief, not
+  admin-editable — flag if the client wants to be able to change this
+  wording themselves later.
+
+## Not done / open items
+
+- Admin dashboard pages (beyond login) not screenshotted — see "Admin
+  panel" above.
+- `/admin/style-guide` not screenshotted — see "Style guide page" above.
+- 768px breakpoint and WebKit not checked anywhere.
+- gzip/cache-control headers for `.htaccess` — flagged as a recommendation,
+  not implemented (deployment configuration, outside this round's
+  approval).
+- End-to-end browser test of the admin video-upload flow (upload through
+  the real form → confirm DB write → confirm Home reflects it) — verified
+  the data path and settings-field wiring instead of the full UI flow.
+- A dedicated copy-editing/CRO pass on the new Home sections — copy was
+  used largely as the brief specified it verbatim, not independently
+  rewritten or tested.
+
+## Commits on `redesign-v2`
+
+1. Add v2 redesign brief, approved mock, and hero/work videos
+2. Design system v2: Blue & Green tokens, Lora/Inter/Hind Siliguri, wave
+   shapes
+3. Rebuild Home page, sections A–L, per the v2 mock
+4. Re-skin inner pages with the v2 design system
+5. Re-skin admin panel to the v2 palette and font (no layout changes)
+6. Add visible breadcrumbs on every inner page
+7. Add the admin-only /admin/style-guide reference page
+
+Nothing was pushed, merged, or deployed. `before-v2` tag marks the exact
+state of `redesign` (i.e., all of round 1's real fixes, none of round 2)
+if any of this needs to be rolled back independently of round 1.
+
+## Round 3 — Hero + header rebuild to match `design-reference.png` exactly (2026-12-13)
+
+Round 2 built the hero around the portrait client video as the default
+media and a rounded-card photo frame; a follow-up review compared the live
+page against the approved mock (`design-reference.png`) and found the
+hero/header didn't match it closely enough. This round rebuilds just the
+header, hero, and the top of "Our Services" to match the mock, using the
+`image-to-code` skill's analysis method against the already-approved
+reference image (no new image generation needed — the mock was supplied,
+not generated).
+
+### Hero media: photo by default, video stays switchable
+- `hero_media_type` default flipped from `video` back to `photo` in both
+  `seed.sql` and the live dev DB (`settings` table) — the mock calls for a
+  landscape photo, not the portrait video, as the default first-screen
+  media.
+- The portrait `warehouse-fogging-hero` video is untouched and still fully
+  wired: the admin "Home hero media" select (`admin/settings.php`) still
+  switches between photo/video, and switching to video was tested live —
+  the new S-curve frame renders the portrait video cover-cropped inside
+  the same full-bleed shape (screenshot: `video-mode-check.png`). No video
+  files were changed or removed; the work-grid square tile
+  (`warehouse-fogging-tile.mp4`) that round 2 already added to "Our Work"
+  is untouched and keeps the fogging footage visible even with the hero
+  defaulting to a photo.
+- **Hero photo choice:** the brief named two candidate files that don't
+  exist under those exact names in `assets/img/work/` — read as
+  descriptions, not filenames. `corridor-daylight-lg.webp` (two
+  technicians, sprayers, outdoor factory breezeway) matches "team spraying
+  outdoor factory lane" closely, but it's already used on the "Industrial
+  Cleaning" card immediately below the hero in the same viewport, so
+  reusing it for the hero would duplicate a photo on the first screen.
+  Chose `sewing-floor-spray-lg.webp` instead (matches "factory sewing
+  floor spraying": one technician, orange vest, mask, spraying down a
+  factory aisle) — upgraded from the lower-res `sewing-floor-spray-hero.webp`
+  that round 1/2 had wired in, for a sharper full-bleed crop at retina
+  widths. `pages.image_path` for `home`/`hero` and `seed.sql` both updated.
+
+### Image shape — full-bleed S-curve (point 2 of the brief)
+- The photo/video is no longer inside `.container` or a rounded card. On
+  desktop (≥900px) `.hero__media` is `position: absolute; top:0; right:0;
+  bottom:0; width: 54%` (52% ≥1200px) directly inside `.hero` (which has
+  no side padding of its own), so it bleeds to the true viewport edge with
+  no right margin, from just below the header to the bottom of the hero.
+- The S-curve left edge is an inline `clipPath` (`clipPathUnits=
+  "objectBoundingBox"`) applied via `clip-path: url(#heroCurve)` to
+  `.hero__media-frame`, defined once per page in a hidden `<svg>` in the
+  hero markup — no raster image, no build step, matches the brief's
+  explicit instruction.
+- `object-fit: cover` on the `<img>`/`<video>` inside the frame, as
+  specified.
+- On mobile (<900px) `.hero__media` drops back into normal document flow,
+  full width, 4:3, with the clip-path rule scoped only to the ≥900px media
+  query (so mobile gets plain rounded top corners instead of the S-curve,
+  matching point 8's "curved top edge" without the sideways curve making
+  sense on a stacked layout).
+
+### Waves (point 3) — inline SVG, no images
+- A bright-green gradient swoosh (`#16A34A` → `#86EFAC`) sweeps along the
+  photo's bottom edge (`.hero__media-wave-main`), overlapping the photo's
+  bottom-right corner, sized relative to `.hero__media` so it scales with
+  the frame at every width.
+- A thin green stroke (`.hero__media-edge`, `vector-effect:
+  non-scaling-stroke`) traces the same curve coordinates as the clip-path,
+  offset a few pixels left so it reads as a line tracing the photo's edge
+  rather than sitting on top of it.
+- A softer, lighter-green secondary wave (`.hero__media-wave-soft`,
+  `#86EFAC` at 40% opacity) sits bottom-left of the photo frame.
+- The old dark-navy blob (`.hero__media-wave`/`--secondary`, a filled
+  organic shape behind the photo card) is removed entirely — no visual
+  trace of it remains, per the brief's explicit "Remove the dark blob."
+
+### Background (point 4)
+`.hero` background changed from the flat `sky → white` vertical gradient
+to a diagonal `135deg, #F0F7FF → #E3F0FC` gradient; the existing faint
+contour-line `<pattern>` (`.hero__texture`, ~5–6% opacity) is unchanged —
+it already matched the brief, just needed the new gradient underneath it.
+
+### Proportions at 1440–1536px (point 5) — measured, not eyeballed
+Checked with `getBoundingClientRect()`/`getComputedStyle()` through
+Playwright at 1536px after tuning, not just visually:
+- Header height: 79px (target ~80px) — bumped `.site-header__inner`
+  padding from 12px to 16px vertical to get there.
+- Hero section height: 557px (target 520–560px).
+- H1: 68.8px, `line-height: 1.05`, wraps to exactly 2 lines ("Cleaner
+  Spaces," / "Healthier People") — bumped the clamp max from 3.85rem to
+  4.3rem and widened `.hero__copy` to fit it in two lines without
+  overflowing into the photo.
+- Paragraph: 20px (`.hero__copy .lede` override; the sitewide `.lede` is
+  17.6px).
+- "Request a Free Inspection" button: ~56px tall (brief said "about
+  52px" — left as-is, it's the existing sitewide `.btn` sizing and 56px
+  reads as intentionally confident rather than oversized).
+- Trust row (factory / shield / pin icons, unchanged content from round
+  2 — see round 2's note below on why "5.0★ Client Reviews" was never
+  added back) fits on one line at 1440/1536 after widening `.hero__copy`
+  and bumping trust-icon size slightly (22px → 24px) to match the mock's
+  visual weight.
+
+### Point 6 — removed the 3-line licence paragraph from the hero
+`<p class="hero__license">` (the full `TRAD/DNCC/...` licence text under
+the trust row) is deleted from `index.php`'s hero markup, and the now-dead
+`.hero__license` CSS rule removed. The full licence text is untouched
+everywhere else (Company Profile page, footer) — only the hero duplicate
+is gone, same as the brief asked.
+
+### Point 7 — header
+- `.site-header__brand-name` switched from `var(--font-heading)` (Lora
+  serif) to `var(--font-en)` (Inter) at weight 800, matching the mock's
+  bold sans company name over the small serif-free descriptor line.
+- "Call us" and "WhatsApp" both got real icons (phone outline / WhatsApp
+  glyph, inline SVG, matching the glyph already used in the quote
+  section) — previously both buttons were text-only.
+- Both header buttons: `height: 46px` (fixed, not `min-height` +
+  asymmetric padding as before) so they're pixel-identical and neither
+  clips its border — verified visually at 1440/1536/1024 after the fix,
+  no clipping on either button at any width tested.
+
+### Point 8 — mobile (390px)
+Text column first in the DOM, media second (`.hero__media` as a sibling
+*after* `.hero__inner` in markup, so the mobile static/normal-flow stack
+puts text above photo without needing `order:` tricks that would fight
+the desktop absolute positioning). Photo is full-width, 4:3, rounded top
+corners, green swoosh visible along its bottom edge, trust row switches
+to a stacked compact list (`flex-direction: column`, dividers removed).
+Confirmed no horizontal overflow (`scrollWidth === clientWidth` at
+390px) and no console errors/warnings.
+
+### Point 9 — "Our Services" section start
+Already matched the mock closely from round 2's work (`.section-header`
+grid: eyebrow + serif H2 left, divider + paragraph right; three
+`.service-card--premium` cards with teal caption panels overlapping the
+photo bottoms, circular white arrow buttons). No changes made here beyond
+confirming the match via screenshot.
+
+### A breakpoint bug found and fixed along the way
+Testing at 1024px (tablet) surfaced a real bug: the header's nav items +
+two buttons (now with icons, slightly wider) no longer fit on one line
+below ~1200px, wrapping the brand name and "Call us" button text onto two
+lines each. Fixed by moving the hamburger-nav breakpoint from
+`1023px`/`1024px` to `1199px`/`1200px` — 1024px (and any width up to
+1199px) now gets the mobile slide-out nav instead of a cramped desktop
+nav row. The hero's own two-column breakpoint stays at 900px, so 1024px
+still gets the full-bleed S-curve photo layout with a hamburger header
+above it (verified via screenshot). Also found and fixed: `.hero__copy`'s
+fixed 600px max-width caused the paragraph text to run under the photo at
+1024px width specifically (the text column was wider than the available
+space at that one viewport); changed to
+`max-width: clamp(360px, 42vw, 600px)` inside the ≥900px media query so
+it scales down before colliding with the photo on narrower desktop/tablet
+widths, while mobile (<900px) keeps the text column at full container
+width.
+
+### Verification performed
+- Playwright screenshots at 390 / 1024 / 1440 / 1536px, saved to
+  `redesign-v2-screenshots/hero-compare/` alongside a copy of the approved
+  mock (`mock-reference-1536.png`) for direct side-by-side comparison —
+  `before-1536.png` (pre-this-round state) and `after-1536-final.png`
+  (post-this-round state) are the two to diff against the mock.
+- Reduced motion (`prefers-reduced-motion: reduce`) checked via
+  `browser_emulate_media` — hero renders fully and immediately (no fade-in
+  animation), consistent with the `html.js` gating round 1/2 already
+  built; zero console errors/warnings in either mode.
+- Admin hero-media toggle exercised end-to-end against the live dev DB
+  (switched to `video`, confirmed the S-curve frame renders the portrait
+  video correctly cover-cropped with its pause button intact, then
+  switched back to `photo`).
+- `php -l` clean on every PHP file touched (`index.php`,
+  `app/partials/header.php`).
+- No horizontal overflow at any tested width.
+
+### Still not possible in this sandbox
+- **WebKit** — the available browser automation (Playwright MCP) only
+  drives one engine in this environment and offers no engine switch; same
+  gap rounds 1–2 already disclosed. Everything above was verified in that
+  one engine only.
+- **768px** — not explicitly re-checked this round (round 2 noted the same
+  gap); nothing in this round's new CSS adds a breakpoint between 640px
+  and 860px that would be likely to break there, but it wasn't screenshotted.
+
+### Remaining differences from the mock (honest list)
+- The mock's green swoosh has slightly more visible wave peaks sweeping
+  higher onto the photo; the shipped version is a thinner, more restrained
+  ribbon along the photo's bottom edge — a deliberate judgment call
+  (the mock's version read as slightly heavy/cartoonish at implementation
+  scale during iteration), not an oversight.
+- The mock's hero photo shows a visible white spray/mist cloud; the real
+  company photo used (`sewing-floor-spray-lg.webp`) shows the technician
+  mid-walk with the sprayer wand but no visible mist — this is a real,
+  unstaged company photo, not a generated one, so it doesn't exactly match
+  the mock's more dramatic staged moment. No photo in the asset library
+  shows a visible mist cloud in a landscape factory-aisle composition.

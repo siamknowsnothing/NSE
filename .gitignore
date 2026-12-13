@@ -1,0 +1,13 @@
+nsfiles/
+app/config.php
+app/install.lock
+uploads/*
+!uploads/.htaccess
+!uploads/company-profile.pdf
+*.wpress
+*.zip
+.DS_Store
+.env
+.impeccable/
+
+NS-Ecological-rebuild-kit/

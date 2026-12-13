@@ -1,0 +1,8 @@
+# Uploaded files are user content — never execute them as code.
+<FilesMatch "\.(php|phtml|php\d|pht|phar)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
