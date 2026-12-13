@@ -25,6 +25,7 @@ $canonicalUrl = base_url(ltrim($canonicalPath, '/'));
 $ogImage = $ogImage ?? setting('logo_path');
 ?>
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
+<?php if (!empty($preloadImage)): ?><link rel="preload" as="image" href="<?= e(base_url($preloadImage)) ?>" fetchpriority="high"><?php endif; ?>
 <meta property="og:site_name" content="NS Ecological Services">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($pageTitle ?? setting('site_title')) ?>">

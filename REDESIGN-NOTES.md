@@ -1261,3 +1261,165 @@ width.
   unstaged company photo, not a generated one, so it doesn't exactly match
   the mock's more dramatic staged moment. No photo in the asset library
   shows a visible mist cloud in a landscape factory-aisle composition.
+
+## Round 4 — repo fix, then exact-path hero SVG + services-after-hero (2026-12-13)
+
+### Git repo (important, read this first)
+Before any code: `git remote -v` on the outer `Website Folder` repo showed it
+was **`siamknowsnothing/glasshous_cafev2`** (the Glasshouse cafe's own GitHub
+repo), not an NS Ecological Services repo — `current-site/` is a reused
+staging folder (per the standing YTS pattern), and nobody had re-pointed git
+at a real NSE repo yet. There was also **no `redesign`, `redesign-v2`,
+`before-redesign`, or `before-v2` branch/tag anywhere** — `git branch -a` and
+`git tag -l` showed only `build`. Every round above (1–3) was real work, done
+and left on disk, but **never actually committed to any branch** — it was
+all sitting as uncommitted/untracked changes directly on the cafe's `build`
+branch. Confirmed the cafe project itself was already safely archived at
+`/Volumes/Others/Finished Site/Glasshouse Demo/` before touching anything.
+
+Fixed with the user's explicit approval: removed the nested `.git` and ran
+`git init` fresh, scoped to `current-site/` only, as its own standalone
+repo (separate from the outer cafe repo). Added `NS-Ecological-rebuild-kit/`
+to `.gitignore` (CLAUDE.md says not to commit it), committed the full
+existing build as `main` (root commit `5f4d84a`, "Baseline: NS Ecological
+Services build before Blue & Green v2 redesign"), tagged it `before-v2`,
+and branched `redesign-v2` from there — now matching what every round's
+notes above already assumed was true. Nothing pushed anywhere; no remote is
+configured on this fresh repo yet, so push isn't even possible until the
+user adds one.
+
+### Local dev
+Confirmed PHP 8 (`/opt/homebrew/bin/php`) and a MySQL instance already
+running on `127.0.0.1:3307` (matching `app/config.php`) with the `nse_site`
+database present and seeded. Ran via `php -S localhost:8000 router.php`,
+same as every prior round.
+
+### What this round actually changed
+The user supplied a new, more detailed brief (verbatim SVG path data for
+the hero, explicit instructions for header/services) — more precise than
+round 3's approximated S-curve. This round rebuilds the hero to that exact
+spec rather than refining round 3's version further.
+
+**B. Hero — rebuilt as the exact SVG given, not an approximation.**
+- Replaced the `objectBoundingBox` S-curve clip-path + separate wave/edge
+  divs (round 3's approach) with the single `viewBox="0 0 1536 540"` inline
+  SVG the brief specified: `clipPath#heroClip` (pixel coordinates, for the
+  `<image>`), the gradient `swoosh` fill, the lighter `#BBF7D0` ribbon, and
+  the `#E6F4EA` band bottom-left — all four paths copied verbatim from the
+  brief. `preserveAspectRatio="xMaxYMid slice"` on the outer SVG, as given.
+- **Video compatibility (not in the new brief, but round 2/3 already built
+  it and it's a real feature — didn't want to silently drop it):** the
+  brief's `<image href>` approach can't hold a `<video>`, so when
+  `hero_media_type=video`, the `<image>` is omitted and a separate
+  `<video>` element is absolutely positioned over the same area instead,
+  clipped with a second clipPath (`#heroClipBB`, the identical shape
+  normalized to `clipPathUnits="objectBoundingBox"` so it works regardless
+  of the video's rendered pixel size via CSS `clip-path: url(#heroClipBB)`
+  instead of the SVG-internal pixel one). Verified both modes live by
+  flipping `settings.hero_media_type` in the dev DB and reloading —
+  screenshots `after-hero-1536.png` (photo) and `after-hero-video-1536.png`
+  (video) in `redesign-v2-screenshots/hero-compare/`. Reverted the DB back
+  to `photo` (its original value) after testing.
+- `role="img" aria-label="…"` on the SVG when it's carrying the photo;
+  `aria-hidden="true"` when it's just decorative waves behind a labelled
+  `<video>`.
+- Added a real `<link rel="preload" as="image" fetchpriority="high">` for
+  the hero photo in `<head>` (new `$preloadImage` var threaded from
+  `index.php` into `app/partials/header.php`) — round 3 only had
+  `fetchpriority` on the `<img>` tag itself, which doesn't apply to an SVG
+  `<image>`, so an explicit preload link was needed to keep the LCP hint.
+- **Mobile (<900px) rebuilt as its own simpler markup**, per the brief's
+  explicit "a separate small SVG" instruction, instead of trying to reuse
+  the 1536-wide desktop SVG at a narrow viewport: a plain curved-top 4:3
+  photo/video box (`.hero__media-mobile-frame`) plus a small standalone
+  swoosh SVG (`viewBox="0 0 400 48"`) along its bottom edge, reusing the
+  same `#swoosh` gradient. Text-first in the DOM, photo second.
+- **A real bug caught and fixed before committing:** the mobile wrapper
+  initially carried both `hero__media` and `hero__media--mobile` classes;
+  since the desktop media is also `.hero__media`, the `max-width:899px {
+  .hero__media { display:none } }` rule hid the mobile photo too (empty
+  gap, jumping straight to "Our Services"). Fixed by giving the mobile
+  wrapper only its own class.
+- **A second regression caught and fixed:** `.hero__media { position:
+  absolute; inset:0 }` (new, desktop-only, meant for the homepage swoosh)
+  is a class name also used by `.page-hero` on every inner page (services,
+  about, profile, etc. — their smaller hero photo box). Un-scoped, it broke
+  those pages' hero layout (would have gone full-bleed instead of a
+  right-half box). Fixed by scoping every new swoosh rule to `.hero
+  .hero__media` specifically, and restoring a `.page-hero .hero__media` /
+  `.hero__media-frame` rule set for inner pages — given a clean rounded
+  frame (`24px 24px 24px 100px`) rather than round 3's `clip-path:
+  url(#heroCurve)`, which (checked) was never actually defined on any inner
+  page's own markup and so was already silently doing nothing there before
+  this round; this makes that intentional instead of a dangling reference.
+  Also restored `.hero__wave-divider` CSS, deleted by the same edit —
+  `services.php`, `about.php`, `profile.php`, `contact.php`, `cleaning.php`,
+  `treatments.php`, `treatment.php`, `privacy.php`, and
+  `admin/style-guide.php` all still reference it in markup.
+- **Third fix, in `assets/js/main.js`:** the hero-video play/pause wiring
+  was hardcoded to one `#heroVideo` element and found its controls via
+  `.closest('.hero__media-frame')` — a class the new desktop video wrapper
+  no longer uses (`.hero__video-wrap` instead), and there are now *two*
+  video elements (`#heroVideo` desktop, `#heroVideoMobile` mobile, only one
+  ever visible per CSS). Generalized the whole block into a
+  `document.querySelectorAll('#heroVideo, #heroVideoMobile').forEach(...)`
+  loop, with `.closest('.hero__video-wrap, .hero__media-mobile-frame')` so
+  both frames resolve their own toggle/tap buttons correctly. Re-verified
+  the toggle/tap buttons are found and positioned correctly in video mode
+  (`hero__video-wrap` bounding box matched the spec's 700/836/540 pixel
+  math exactly at a 1536px viewport — checked via `getBoundingClientRect()`).
+
+**C. Our Services — moved to come directly after the hero.**
+The old `.feature-strip` section ("Trained professionals / Safe and
+effective / Fair pricing") used to sit between the hero and Services.
+Removed it entirely rather than literally relocating its markup: its three
+facts are already covered, in fuller form, by Why Choose Us's existing
+5-point list (E) — "Trained, uniformed professionals", "Safe and effective
+methods", "Clear, transparent pricing" say the same things the strip did,
+so duplicating them verbatim into Why Choose Us as well would have been
+redundant. Removed the now-unused `$features = get_page_section(...)`
+query too. Services now renders immediately after the hero, matching the
+brief and the mock. The `.feature-strip` CSS rule was left in place
+(harmless, unused, and still named generically enough it could be reused
+elsewhere later) rather than deleted, since nothing asked for a CSS cleanup
+pass.
+
+**A. Header** — checked against the brief's specific complaints (clipped
+"Call us" bottom border, equal button heights, active-page underline, soft
+shadow after scroll). All already correct as of round 3's header work;
+`getBoundingClientRect()` on the "Call us" button showed a 46px-tall box
+fully inside the 79px-tall header with no clipping at 1536/390px. No
+changes made here this round beyond confirming the match.
+
+### Verification performed this round
+- Playwright (Chromium only, same long-standing gap as every prior round —
+  no WebKit available in this sandbox), at 390px and 1536px:
+  - Home: hero + services screenshotted and visually compared against
+    `design-reference.png` at each step (`redesign-v2-screenshots/
+    hero-compare/`) — `before-1536-full.png`, `after-hero-1536.png`,
+    `after-hero-services-1536.png`, `after-hero-390-v2.png`,
+    `mobile-media-zoom.png`, `header-zoom.png`, `after-hero-video-1536.png`.
+  - Zero console errors/warnings on Home (photo mode and video mode),
+    `/pest-control`, `/about`, `/company-profile`, `/cleaning-service`,
+    `/treatments`, `/contact`.
+  - Zero horizontal overflow at 390px on Home and `/pest-control`
+    (`scrollWidth === clientWidth`, checked via `evaluate`).
+  - Checked the PHP dev-server log for the whole session: zero PHP
+    warnings/notices/fatals/deprecated-use messages.
+- **Not done this round:** 768px/1024px breakpoints, WebKit, Lighthouse,
+  reduced-motion re-check (round 3 already verified reduced-motion against
+  the `.js`-gating system, which this round didn't touch), and sections
+  D–L (trusted-by, why-us, how-we-work, our-work, reviews, about, FAQ,
+  inspection, footer) were **not re-reviewed against the mock** this round
+  — they're round 2/3's existing implementation, unchanged, not re-verified
+  here. If the next session continues this brief, that's the next honest
+  starting point: re-check D–L against `design-reference.png` the same way
+  A–C were checked here, then move to §3 (inner pages), §4 (video — mostly
+  done), §5 (motion), and §6 (extras: per-service WhatsApp messages, sticky
+  inspection button, print styles — none of these were touched this round).
+
+### Commits on `redesign-v2` (this fresh repo)
+1. Baseline (root commit, `main`): full pre-redesign build, tagged
+   `before-v2`
+2. Rebuild hero to the exact SVG spec, move Services directly after hero,
+   fix the resulting inner-page/video-JS regressions (this round)

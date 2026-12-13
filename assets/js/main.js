@@ -140,10 +140,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ---- Hero video (§4 of HOMEPAGE-REDESIGN.md): poster always shows first. Runs
   // independently of the decorative-motion gate below, since a visible pause/play
-  // control and tap-to-play must work even under prefers-reduced-motion. ----
-  var heroVideo = document.getElementById('heroVideo');
-  if (heroVideo) {
-    var frame = heroVideo.closest('.hero__media-frame');
+  // control and tap-to-play must work even under prefers-reduced-motion. The desktop
+  // swoosh hero (#heroVideo) and the mobile curved-frame hero (#heroVideoMobile) are
+  // two separate <video> elements (only one is ever visible at a time, per CSS), each
+  // wired up the same way.
+  document.querySelectorAll('#heroVideo, #heroVideoMobile').forEach(function (heroVideo) {
+    var frame = heroVideo.closest('.hero__video-wrap, .hero__media-mobile-frame');
     var toggleBtn = frame ? frame.querySelector('.hero__video-toggle') : null;
     var tapBtn = frame ? frame.querySelector('.hero__video-tap') : null;
     var sourcesLoaded = false;
@@ -214,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (tapBtn) {
       tapBtn.addEventListener('click', playVideo);
     }
-  }
+  });
 
   // ---- "Our work" gallery video tile: lazy-loaded, plays only while in view. ----
   var tileVideo = document.querySelector('[data-work-tile-video]');

@@ -7,7 +7,6 @@ $metaDescription = 'Pest control and professional cleaning for factories, office
 $currentPage = 'home';
 
 $hero = get_page_section('home', 'hero');
-$features = get_page_section('home', 'feature_strip');
 $servicesIntro = get_page_section('home', 'services_intro');
 $whyUs = get_page_section('home', 'why_choose_us');
 $gallery = get_page_section('home', 'gallery');
@@ -31,6 +30,7 @@ $whatsappSuffix = '';
 $officeHours = trim((string) setting('office_hours_text'));
 
 $ogImage = $useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? 'assets/img/work/sewing-floor-spray-og.webp');
+$preloadImage = $useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? null);
 
 include __DIR__ . '/app/partials/header.php';
 ?>
@@ -54,9 +54,16 @@ include __DIR__ . '/app/partials/header.php';
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <clipPath id="heroCurve" clipPathUnits="objectBoundingBox">
-        <path d="M0.40,0 C0.14,0.08 0.03,0.22 0.07,0.37 C0.11,0.51 0.30,0.55 0.29,0.68 C0.28,0.80 0.11,0.85 0.08,0.96 C0.07,0.99 0.08,1 0.10,1 L1,1 L1,0 Z"/>
+      <clipPath id="heroClip" clipPathUnits="userSpaceOnUse">
+        <path d="M1150 0 C 905 120, 770 330, 810 540 L 1536 540 L 1536 0 Z"/>
       </clipPath>
+      <clipPath id="heroClipBB" clipPathUnits="objectBoundingBox">
+        <path d="M0.7487 0 C 0.5892 0.2222, 0.5013 0.6111, 0.5273 1 L 1 1 L 1 0 Z"/>
+      </clipPath>
+      <linearGradient id="swoosh" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#16A34A"/>
+        <stop offset="1" stop-color="#86EFAC"/>
+      </linearGradient>
     </defs>
   </svg>
 
@@ -88,10 +95,35 @@ include __DIR__ . '/app/partials/header.php';
     </div>
   </div>
 
+  <?php $heroAlt = 'NS Ecological Services technician spraying along a garment factory sewing floor'; ?>
   <div class="hero__media">
-    <div class="hero__media-frame<?= $useHeroVideo ? ' hero__media-frame--video' : '' ?>">
+    <svg class="hero__swoosh" viewBox="0 0 1536 540" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg"<?= $useHeroVideo ? ' aria-hidden="true"' : ' role="img" aria-label="' . e($heroAlt) . '"' ?>>
+      <?php if (!$useHeroVideo): ?>
+        <image href="<?= e(base_url($hero['image_path'])) ?>" x="700" y="0" width="836" height="540" preserveAspectRatio="xMidYMid slice" clip-path="url(#heroClip)"></image>
+      <?php endif; ?>
+      <path d="M1162 0 C 915 124, 782 334, 822 540" fill="none" stroke="#16A34A" stroke-width="2" opacity=".55"></path>
+      <path d="M900 540 C 1120 520, 1340 450, 1536 300 L 1536 380 C 1370 480, 1160 540, 980 540 Z" fill="url(#swoosh)"></path>
+      <path d="M1000 540 C 1220 530, 1400 480, 1536 410 L 1536 540 Z" fill="#BBF7D0" opacity=".9"></path>
+      <path d="M0 500 C 250 470, 520 520, 860 540 L 0 540 Z" fill="#E6F4EA"></path>
+    </svg>
+    <?php if ($useHeroVideo): ?>
+      <div class="hero__video-wrap">
+        <video id="heroVideo" muted loop playsinline preload="none" poster="<?= e(base_url($heroVideoPoster)) ?>" aria-label="NS Ecological Services technician fogging a warehouse aisle">
+          <source data-src="<?= e(base_url($heroVideoWebm)) ?>" type="video/webm">
+          <source data-src="<?= e(base_url($heroVideoMp4)) ?>" type="video/mp4">
+        </video>
+        <button type="button" class="hero__video-toggle" aria-label="Play video"></button>
+        <button type="button" class="hero__video-tap" aria-label="Play video">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(8,44,76,.55)"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="#fff"/></svg>
+        </button>
+      </div>
+    <?php endif; ?>
+  </div>
+
+  <div class="hero__media--mobile">
+    <div class="hero__media-mobile-frame">
       <?php if ($useHeroVideo): ?>
-        <video id="heroVideo" muted loop playsinline preload="none" poster="<?= e(base_url($heroVideoPoster)) ?>" aria-label="NS Ecological Services technician fogging a warehouse aisle" width="478" height="598">
+        <video id="heroVideoMobile" muted loop playsinline preload="none" poster="<?= e(base_url($heroVideoPoster)) ?>" aria-label="NS Ecological Services technician fogging a warehouse aisle">
           <source data-src="<?= e(base_url($heroVideoWebm)) ?>" type="video/webm">
           <source data-src="<?= e(base_url($heroVideoMp4)) ?>" type="video/mp4">
         </video>
@@ -100,53 +132,22 @@ include __DIR__ . '/app/partials/header.php';
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(8,44,76,.55)"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="#fff"/></svg>
         </button>
       <?php else: ?>
-        <img src="<?= e(base_url($hero['image_path'])) ?>" width="1600" height="1200" alt="NS Ecological Services technician spraying along a garment factory sewing floor" loading="eager" fetchpriority="high">
+        <img src="<?= e(base_url($hero['image_path'])) ?>" width="1600" height="1200" alt="<?= e($heroAlt) ?>" loading="eager" fetchpriority="high">
       <?php endif; ?>
     </div>
-    <svg class="hero__media-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M40,0 C14,8 3,22 7,37 C11,51 30,55 29,68 C28,80 11,85 8,96 C7,99 8,100 10,100" fill="none" stroke="#16A34A" stroke-width="0.5" vector-effect="non-scaling-stroke"></path>
+    <svg class="hero__media-mobile-swoosh" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 32 C110 4 260 46 400 12 L400 48 L0 48 Z" fill="url(#swoosh)"></path>
     </svg>
-    <div class="hero__media-wave-main" aria-hidden="true">
-      <svg viewBox="0 0 600 220" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="heroWaveGrad" x1="0" y1="0" x2="1" y2="0.3">
-            <stop offset="0" stop-color="#16A34A"></stop>
-            <stop offset="1" stop-color="#86EFAC"></stop>
-          </linearGradient>
-        </defs>
-        <path d="M0,150 C90,100 150,185 240,145 C330,105 385,165 460,135 C515,112 555,128 600,92 L600,220 L0,220 Z" fill="url(#heroWaveGrad)"></path>
-      </svg>
-    </div>
-    <div class="hero__media-wave-soft" aria-hidden="true">
-      <svg viewBox="0 0 300 200" preserveAspectRatio="none">
-        <path d="M0,70 C60,38 110,92 170,70 C220,52 260,80 300,58 L300,200 L0,200 Z" fill="#86EFAC" opacity=".4"></path>
-      </svg>
-    </div>
-  </div>
-
-  <div class="hero__wave-divider" aria-hidden="true">
-    <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0,50 C280,110 480,0 760,30 C1040,60 1200,100 1440,40 L1440,90 L0,90 Z" fill="#16A34A" opacity="0.14"></path>
-    </svg>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if ($features): ?>
-<section class="feature-strip">
-  <div class="container feature-strip__grid">
-    <?php foreach ($features['extra'] as $item): ?>
-      <div class="feature-strip__item">
-        <h2><?= e($item['heading']) ?></h2>
-        <p><?= e($item['body']) ?></p>
-      </div>
-    <?php endforeach; ?>
   </div>
 </section>
 <?php endif; ?>
 
 <?php if ($servicesIntro && $pestControl): ?>
-<!-- C. Our Services -->
+<!-- C. Our Services: comes directly after the hero. The old "Trained professionals /
+     Safe and effective / Fair pricing" strip that used to live here was folded into
+     Why Choose Us's 5-point list below (E), which already covers the same facts
+     (trained/uniformed, safe & effective, clear pricing) in fuller form — see
+     REDESIGN-NOTES.md for this decision. -->
 <section class="section" id="services">
   <div class="container">
     <div class="section-header">
