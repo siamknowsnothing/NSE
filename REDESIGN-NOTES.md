@@ -1468,6 +1468,55 @@ always-visible fallback (`prefers-reduced-motion: reduce` via
   scrollY 900) and `prefers-reduced-motion: reduce` (always opacity 1, no
   `.js` class on `<html>`).
 
+### 768px / 1024px breakpoint check (same round, continued)
+Checked Home and the cleaning-service page (the two pages using the
+photo+overlapping-caption "premium" service cards) at 768px and 1024px.
+Found and fixed two real bugs, both breakpoint-math mistakes from the
+hero/services rebuild — neither was visible at the 390/1440/1536 widths
+checked earlier, which is exactly why the brief calls out 768/1024 as
+their own checkpoints:
+
+1. **Hero text/buttons overlapping the photo at 900–1536px width, worst
+   around 1024px.** The swoosh `<svg>` used
+   `preserveAspectRatio="xMaxYMid slice"` (cover/crop behaviour) against a
+   box whose height stays pinned near 540px across every desktop width.
+   Below ~1584px wide that forces the crop to zoom in further as the
+   viewport narrows, pushing the visible photo progressively left until it
+   slid under the hero copy — at 1024px "Explore Services" and the trust
+   row were sitting directly on top of the factory photo, unreadable.
+   Fixed by switching to `preserveAspectRatio="xMaxYMid meet"` (contain
+   behaviour, still right-aligned/vertically centred), which keeps the
+   same scale-to-fit logic the brief's "about 540px tall at 1440–1536"
+   note implies, without ever cropping into the text column. Re-derived
+   the video-mode wrapper's sizing to match (it was separate HTML, fixed
+   CSS percentages assuming `slice`): now `width: min(54.43vw, 836px);
+   height: min(35.16vw, 540px)`, which is the same
+   `scale = min(width/1536, height/540)` math the SVG now does, just
+   expressed in plain CSS so the clipped video lines up with the curve at
+   every width instead of only at 1536px. Verified photo mode and video
+   mode (temporarily flipped `hero_media_type` in the dev DB, reverted
+   after) at 1024px, re-checked 900/1200/1440/1536px for regressions —
+   all clean.
+2. **"Our Services" cards overflowing their own boxes at ~760–1023px.**
+   `.services-grid__cards--premium` switched to 3 columns at only 760px;
+   on Home, and separately on the cleaning-service page's own
+   higher-specificity `.cleaning-services-grid .services-grid__cards`
+   rule (3 columns from 800px), that put each card around 230px wide —
+   not enough room for the absolutely-positioned icon + title +
+   description + arrow caption panel, so captions overflowed upward past
+   the card's own top edge (titles like "Factory & industrial cleaning"
+   and "Water tank cleaning" showing cut off, overlapping the section
+   above). Fixed by changing `--premium`'s breakpoints to 1-column below
+   600px, 2-column 600–1023px, 3-column from 1024px, and deleting the
+   cleaning-service page's redundant/conflicting 800px override (the
+   elements already carry both classes, so the shared rule now governs
+   both pages consistently). Verified clean 2-column captions at 768px
+   and 850px, and clean 3-column at 1024px+, on both Home and
+   cleaning-service.
+
+Re-verified at 390/1440/1536px after both fixes — no regressions, zero
+console errors/warnings, zero horizontal overflow throughout.
+
 ### Still open for a future session
 - §3 inner-page QA beyond the spot-checks already done this round
   (pest-control, about, company-profile, cleaning-service, treatments,
@@ -1476,8 +1525,8 @@ always-visible fallback (`prefers-reduced-motion: reduce` via
 - §6 extras: per-service WhatsApp pre-fill messages (not audited this
   round), sticky inspection button consistency, print styles for Company
   Profile, GA4 event tracking on Call/WhatsApp/form-submit clicks.
-- 768px/1024px breakpoints and WebKit — still not checked in this sandbox
-  (same standing gap every round above has noted).
+- WebKit — still not available in this sandbox (same standing gap every
+  round above has noted).
 - Lighthouse — not run this round (no Lighthouse/DevTools MCP tool
   available here, consistent with round 3's note).
 
@@ -1487,4 +1536,6 @@ always-visible fallback (`prefers-reduced-motion: reduce` via
 2. Rebuild hero to the exact SVG spec, move Services directly after hero,
    fix the resulting inner-page/video-JS regressions
 3. Why Choose Us icons, 48px scroll-triggered floating buttons, D–L review
-   against the brief (this round)
+   against the brief
+4. Fix hero text/photo overlap and service-card caption overflow at
+   768px/1024px breakpoints (this round)

@@ -97,7 +97,7 @@ include __DIR__ . '/app/partials/header.php';
 
   <?php $heroAlt = 'NS Ecological Services technician spraying along a garment factory sewing floor'; ?>
   <div class="hero__media">
-    <svg class="hero__swoosh" viewBox="0 0 1536 540" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg"<?= $useHeroVideo ? ' aria-hidden="true"' : ' role="img" aria-label="' . e($heroAlt) . '"' ?>>
+    <svg class="hero__swoosh" viewBox="0 0 1536 540" preserveAspectRatio="xMaxYMid meet" xmlns="http://www.w3.org/2000/svg"<?= $useHeroVideo ? ' aria-hidden="true"' : ' role="img" aria-label="' . e($heroAlt) . '"' ?>>
       <?php if (!$useHeroVideo): ?>
         <image href="<?= e(base_url($hero['image_path'])) ?>" x="700" y="0" width="836" height="540" preserveAspectRatio="xMidYMid slice" clip-path="url(#heroClip)"></image>
       <?php endif; ?>
