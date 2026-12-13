@@ -1554,6 +1554,75 @@ asset:
 
 Verified at 390/1536px: zero console errors, zero overflow.
 
+### Inner-page QA pass (§3 of the master brief)
+Went through every inner page — Pest control, Cleaning service, Treatments
+(index + a sampled detail page, termite), About, Company Profile, Contact,
+Privacy, 404 — against the brief's §3/§6/§7 requirements: design-system
+consistency, breadcrumbs + schema, sticky inspection access, WhatsApp
+pre-fill, skip link, focus states, 44px tap targets, print styles, and
+768/390/1024/1440px with console + overflow checks. Found and fixed two
+real, sitewide bugs; everything else matched already.
+
+**1. Broken default WhatsApp message (sitewide).** Every *generic*
+WhatsApp button — footer, the flash-message banner, About, Contact,
+Treatments index, and the homepage's own generic buttons — opened
+WhatsApp with the text "Hello NS Ecological Services, I need a quote for "
+and nothing after it, because `whatsapp_default_text` was written to
+always be followed by a service suffix, but several call sites pass none.
+Service-specific buttons (Pest control, Cleaning, each treatment) were
+fine — this only broke the generic ones. Fixed `whatsapp_url()` in
+`app/helpers.php` to only append " for X" when a suffix is actually
+given, and corrected the stored default text (dev DB + `database/seed.sql`,
+so a fresh install/production deploy gets the fix too) from "...I need a
+quote for " to "...I need a quote". **Production note:** the live site's
+own `settings` table has the old broken text too — update
+`whatsapp_default_text` via the admin settings panel when this goes live
+(this fix only touches local dev + the seed file a fresh install would
+use).
+
+**2. Nav dropdown/mobile menu had no Escape-to-close.** Both the desktop
+"Services" submenu and the mobile hamburger menu opened fine on click and
+set `aria-expanded` correctly, but neither closed on Escape or returned
+focus to their trigger — a real keyboard-accessibility gap (tabbing into
+an open submenu and pressing Escape did nothing; the brief's accessibility
+item asks for full keyboard operability, and this is standard disclosure-
+widget behaviour). Added a `keydown` listener to each (`assets/js/main.js`)
+that, on Escape while open, closes the menu and moves focus back to its
+toggle button. Verified with real Tab/Escape key presses (not synthetic
+`.click()`, which doesn't trigger the CSS `:focus-within` the desktop
+dropdown relies on and gave a false "it's broken" reading at first).
+
+**Everything else checked and already correct, no changes needed:**
+- Breadcrumbs + BreadcrumbList schema on every inner page; Service/FAQPage
+  schema present where applicable (e.g. termite treatment: LocalBusiness,
+  Service, BreadcrumbList, FAQPage all present and valid JSON-LD).
+- Skip link (`Skip to content` → `#main`, target confirmed present).
+- Focus-visible outline is a 3px solid brand-blue ring with 2px offset on
+  buttons/links, matching the brief's "visible focus states in brand
+  blue".
+- Tap targets: mobile hamburger 44×44px exactly, mobile contact bar
+  buttons 56px tall — both at or above the 44px minimum.
+- Sticky "Get your free quote" sidebar card present and consistent on
+  Treatments detail pages (desktop); mobile bottom contact bar covers the
+  same need on mobile, consistent with the brief's §6.2.
+- Print styles (`@media print`) hide header/footer/floating
+  buttons/video and clear backgrounds sitewide, which covers Company
+  Profile's "clean, no nav/video" print requirement.
+- Curved-corner hero photo frame renders correctly on Pest control, About,
+  Company Profile (confirmed via computed `border-radius`, not just a
+  screenshot crop); the earlier, already-documented decision to keep
+  Cleaning/Treatments-index/Contact/Privacy as text-only heroes (no
+  dedicated hero-photo field for those) still holds and still renders
+  cleanly.
+- The already-flagged "JINNAT APPARELS LTD" / "ABA Fashions Ltd" readable
+  factory signage (pest-control hero, Company Profile, Home) is still
+  accurately documented above as awaiting client permission — re-noticed
+  during this pass, not a new issue, no further action taken here.
+- Zero console errors/warnings and zero horizontal overflow at
+  390/768/1024/1440px on every page listed above (the 404 page's one
+  console "error" is Chromium logging its own intentional 404 HTTP status
+  for the document request — expected, not a bug).
+
 ### Still open for a future session
 - §3 inner-page QA beyond the spot-checks already done this round
   (pest-control, about, company-profile, cleaning-service, treatments,
@@ -1577,4 +1646,6 @@ Verified at 390/1536px: zero console errors, zero overflow.
 4. Fix hero text/photo overlap and service-card caption overflow at
    768px/1024px breakpoints
 5. Match client's reference preview: real 5.0★ trust-row stat, clearer
-   service-card icons (this round)
+   service-card icons
+6. Inner-page QA (§3): fix broken sitewide WhatsApp default text, add
+   Escape-to-close on both nav menus (this round)

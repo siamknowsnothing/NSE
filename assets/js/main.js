@@ -37,13 +37,27 @@ document.addEventListener('DOMContentLoaded', function () {
       var open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    nav.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
   }
 
   document.querySelectorAll('.submenu-toggle').forEach(function (btn) {
+    var li = btn.closest('.has-submenu');
     btn.addEventListener('click', function () {
-      var li = btn.closest('.has-submenu');
       var open = li.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    li.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && li.classList.contains('is-open')) {
+        li.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
     });
   });
 

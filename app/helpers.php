@@ -63,7 +63,10 @@ function setting(string $key, string $default = ''): string
 function whatsapp_url(string $prefillSuffix = ''): string
 {
     $number = setting('whatsapp_number');
-    $text = setting('whatsapp_default_text') . $prefillSuffix;
+    $text = setting('whatsapp_default_text');
+    if ($prefillSuffix !== '') {
+        $text .= ' for ' . $prefillSuffix;
+    }
     return 'https://wa.me/' . $number . '?text=' . rawurlencode($text);
 }
 

@@ -9,7 +9,7 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('email_admin', 'contact@nsecologicalservices.com'),
 ('phone_call', '+8801895669310'),
 ('whatsapp_number', '8801895669311'),
-('whatsapp_default_text', 'Hello NS Ecological Services, I need a quote for '),
+('whatsapp_default_text', 'Hello NS Ecological Services, I need a quote'),
 ('phone_chattogram_1', '+880 1895-669311 (Chat / WhatsApp)'),
 ('phone_chattogram_2', '+880 1895-669310 (Call center)'),
 ('address_chattogram', 'Trans Mowlana Tower (5th Floor), Boropul, PC Road, Halishahar, Chattogram 4100'),
