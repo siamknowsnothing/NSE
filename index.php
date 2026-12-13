@@ -240,11 +240,26 @@ include __DIR__ . '/app/partials/header.php';
       <p class="eyebrow">Why Choose Us</p>
       <h2><?= e($whyUs['heading']) ?></h2>
       <div class="why-us__points">
-        <div><h3>Trained, uniformed professionals</h3></div>
-        <div><h3>Safe and effective methods</h3><p>Safe for people, pets and food areas.</p></div>
-        <div><h3>Industrial experience</h3><p>Garment &amp; textile factories.</p></div>
-        <div><h3>Clear, transparent pricing</h3><p>A quote before we start.</p></div>
-        <div><h3>Reliable service and follow-up</h3><p>If the problem comes back, so do we.</p></div>
+        <div class="why-us__point">
+          <svg class="why-us__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+          <div><h3>Trained, uniformed professionals</h3></div>
+        </div>
+        <div class="why-us__point">
+          <svg class="why-us__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div><h3>Safe and effective methods</h3><p>Safe for people, pets and food areas.</p></div>
+        </div>
+        <div class="why-us__point">
+          <svg class="why-us__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V9l6-4 6 4v12"/><path d="M15 21V11l6-3v13"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
+          <div><h3>Industrial experience</h3><p>Garment &amp; textile factories.</p></div>
+        </div>
+        <div class="why-us__point">
+          <svg class="why-us__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v3m0 12v3M5 8l2.5 1.5M16.5 14.5 19 16M5 16l2.5-1.5M16.5 9.5 19 8"/><circle cx="12" cy="12" r="4"/></svg>
+          <div><h3>Clear, transparent pricing</h3><p>A quote before we start.</p></div>
+        </div>
+        <div class="why-us__point">
+          <svg class="why-us__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 21v-5h5"/></svg>
+          <div><h3>Reliable service and follow-up</h3><p>If the problem comes back, so do we.</p></div>
+        </div>
       </div>
     </div>
   </div>

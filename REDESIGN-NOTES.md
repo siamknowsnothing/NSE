@@ -1418,8 +1418,73 @@ changes made here this round beyond confirming the match.
   done), §5 (motion), and §6 (extras: per-service WhatsApp messages, sticky
   inspection button, print styles — none of these were touched this round).
 
+### D–L review (same round, continued)
+Went through the rest of the homepage brief (trusted-by marquee, why-us,
+how-we-work, our-work gallery, reviews, about, FAQ, inspection, footer,
+floating buttons) section by section against the written brief (no mock
+image exists below the fold — `design-reference.png` is 1536×1024, just
+the header/hero/services crop). Screenshots for each in
+`redesign-v2-screenshots/hero-compare/section-*.png`.
+
+**Already correct, no changes needed:** D (trusted-by marquee, real client
+names, pauses on hover/reduced-motion), F (How We Work — big serif
+01–04, connecting line), G (Our Work — genuinely asymmetric editorial
+grid, first photo spans 2 rows, real captions, video tile, lightbox,
+Facebook link), H (reviews — no star rating, real quotes, initial-avatar),
+I (About teaser — photo, licence badges, proprietor name, Company
+Profile/PDF buttons), J (FAQ accordion + schema), K (inspection form:
+Name/Phone/Service required, date/time optional, WhatsApp card, hidden
+office-hours line since that setting is empty), L (footer: wave, logo,
+description, licence line, services/contact/offices columns, Facebook, ©
+line, Privacy/Admin).
+
+**One real gap found and fixed — E (Why Choose Us):** the brief asks for
+"5 icon points"; the live markup only had a plain green bullet dot
+(`::before`) on each heading, no actual icons. Added a distinct stroke
+icon per point (person, shield-check, factory, price-tag, refresh-arrows —
+reusing the same icon language as the hero trust row) and restyled
+`.why-us__points` from a dot-prefixed heading into a proper icon + text
+row (`.why-us__point`, `.why-us__icon`).
+
+**L extra — floating WhatsApp/Call circles:** the brief specifies 48px,
+shown only after scrolling past the hero; the live buttons were 56px and
+always visible from page load. Resized to 48px and added scroll-triggered
+visibility in `main.js` (an `IntersectionObserver` on `.hero`/`.page-hero`
+toggles an `is-visible` class once it scrolls out of view). Scoped the
+hide/show CSS under `html.js` specifically, so the **default** state (no
+JS, or `prefers-reduced-motion: reduce` — header.php never adds `.js`
+there) is always visible, never hidden-by-default; verified both the
+scroll-triggered behaviour (Chromium, normal motion) and the
+always-visible fallback (`prefers-reduced-motion: reduce` via
+`browser_emulate_media`) live.
+
+### Verification performed (D–L + fixes)
+- Playwright, Chromium, 1536px and 390px: zero console errors/warnings,
+  zero horizontal overflow on Home throughout.
+- Lightbox click-to-open re-verified working (not touched by this round's
+  edits, but worth confirming nothing upstream broke it).
+- Floating-button visibility checked in both states: normal motion
+  (hidden at scrollY 0, `is-visible` + opacity 1 after scrolling to
+  scrollY 900) and `prefers-reduced-motion: reduce` (always opacity 1, no
+  `.js` class on `<html>`).
+
+### Still open for a future session
+- §3 inner-page QA beyond the spot-checks already done this round
+  (pest-control, about, company-profile, cleaning-service, treatments,
+  contact all loaded clean with no console errors, but weren't compared
+  section-by-section against written-brief detail the way Home was).
+- §6 extras: per-service WhatsApp pre-fill messages (not audited this
+  round), sticky inspection button consistency, print styles for Company
+  Profile, GA4 event tracking on Call/WhatsApp/form-submit clicks.
+- 768px/1024px breakpoints and WebKit — still not checked in this sandbox
+  (same standing gap every round above has noted).
+- Lighthouse — not run this round (no Lighthouse/DevTools MCP tool
+  available here, consistent with round 3's note).
+
 ### Commits on `redesign-v2` (this fresh repo)
 1. Baseline (root commit, `main`): full pre-redesign build, tagged
    `before-v2`
 2. Rebuild hero to the exact SVG spec, move Services directly after hero,
-   fix the resulting inner-page/video-JS regressions (this round)
+   fix the resulting inner-page/video-JS regressions
+3. Why Choose Us icons, 48px scroll-triggered floating buttons, D–L review
+   against the brief (this round)

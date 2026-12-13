@@ -279,6 +279,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { threshold: 0.4 });
     statEls.forEach(function (el) { statObserver.observe(el); });
   }
+
+  // Floating WhatsApp/Call circles (desktop, §L): hidden while the hero/page-hero is
+  // in view, shown once the visitor scrolls past it. The default CSS state (no .js,
+  // which also covers prefers-reduced-motion since header.php never adds .js there)
+  // is always visible, so this only ever hides-then-reveals, never hides for good.
+  var floatingActions = document.querySelector('.floating-actions');
+  var heroSection = document.querySelector('.hero, .page-hero');
+  if (floatingActions) {
+    if (heroSection && 'IntersectionObserver' in window) {
+      var heroObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          floatingActions.classList.toggle('is-visible', !entry.isIntersecting);
+        });
+      }, { threshold: 0, rootMargin: '-80px 0px 0px 0px' });
+      heroObserver.observe(heroSection);
+    } else {
+      floatingActions.classList.add('is-visible');
+    }
+  }
+
   // .hero__media is excluded: it holds the LCP hero image/video, and fading it in from
   // opacity:0 would delay when the browser can count it as painted. .hero__copy has its
   // own dedicated CSS entrance (eyebrow -> H1 -> text -> buttons stagger, see style.css)
