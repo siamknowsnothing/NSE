@@ -42,6 +42,9 @@ $ogImage = $ogImage ?? setting('logo_path');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
+<?php if (!empty($extraStylesheets)): foreach ($extraStylesheets as $extraHref): ?>
+<link rel="stylesheet" href="<?= e(base_url($extraHref)) ?>">
+<?php endforeach; endif; ?>
 <script type="application/ld+json"><?= json_encode(organization_schema(), JSON_UNESCAPED_SLASHES) ?></script>
 <?php $ga4Id = trim((string) setting('ga4_measurement_id')); if ($ga4Id): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga4Id) ?>"></script>
@@ -57,6 +60,64 @@ $ogImage = $ogImage ?? setting('logo_path');
 
 <a class="skip-link" href="#main">Skip to content</a>
 
+<?php if (!empty($homeV2)): ?>
+<div class="nsv2">
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a class="brand" href="<?= e(base_url('/')) ?>" aria-label="NS Ecological Services, home">
+      <img src="<?= e(base_url('assets/img/home-v2/logo-header.png')) ?>" alt="" width="76" height="71">
+      <span><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="<?= $currentPage === 'home' ? 'on' : '' ?>" href="<?= e(base_url('/')) ?>" aria-current="<?= $currentPage === 'home' ? 'page' : 'false' ?>">Home</a>
+      <a class="dd" href="<?= e(base_url('pest-control')) ?>">Services</a>
+      <a class="dd" href="<?= e(base_url('about')) ?>">About</a>
+      <a href="<?= e(base_url('company-profile')) ?>">Company Profile</a>
+      <a href="<?= e(base_url('contact')) ?>">Contact</a>
+    </nav>
+    <div class="hbtns">
+      <a class="btn btn-out" href="<?= e(tel_url()) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>Call us</span></a>
+      <a class="btn btn-fill" href="<?= e(whatsapp_url($whatsappSuffix ?? '')) ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>WhatsApp</a>
+    </div>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile">
+    <a href="<?= e(base_url('/')) ?>" aria-current="page">Home</a>
+    <a href="<?= e(base_url('pest-control')) ?>">Pest control</a>
+    <a href="<?= e(base_url('treatments')) ?>">Treatments</a>
+    <a href="<?= e(base_url('cleaning-service')) ?>">Cleaning</a>
+    <a href="<?= e(base_url('about')) ?>">About</a>
+    <a href="<?= e(base_url('company-profile')) ?>">Company Profile</a>
+    <a href="<?= e(base_url('contact')) ?>">Contact</a>
+    <div class="mb">
+      <a class="btn btn-out" href="<?= e(tel_url()) ?>">Call us</a>
+      <a class="btn btn-fill" href="<?= e(whatsapp_url($whatsappSuffix ?? '')) ?>" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </nav>
+</header>
+</div>
+<script>
+(function(){
+  var hdr = document.getElementById('hdr');
+  var burger = document.getElementById('burger');
+  var mnav = document.getElementById('mnav');
+  if (!hdr || !burger || !mnav) return;
+  var onScroll = function(){ hdr.classList.toggle('scrolled', window.scrollY > 4); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  burger.addEventListener('click', function(){
+    var open = mnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mnav.addEventListener('click', function(e){ if (e.target.tagName === 'A') { mnav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && mnav.classList.contains('open')) { mnav.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.focus(); }
+  });
+})();
+</script>
+<?php else: ?>
 <header class="site-header" id="siteHeader">
   <div class="container site-header__inner">
     <a class="site-header__brand" href="<?= e(base_url('/')) ?>">
@@ -102,5 +163,6 @@ $ogImage = $ogImage ?? setting('logo_path');
     </nav>
   </div>
 </header>
+<?php endif; ?>
 
 <main id="main">

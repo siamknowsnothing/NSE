@@ -1,0 +1,167 @@
+/* home-v2.css — isolated port of design-ref/index.html's header+hero+services.
+   Every selector is scoped under .nsv2 so it cannot collide with the site's
+   own .hero/.btn/.card/.eyebrow/.art rules in style.css. Loaded LAST on the
+   homepage only. Rule order mirrors design-ref/index.html exactly. */
+
+/* Named "NSV2 ..." (not "Inter"/"DM Serif Display") so these self-hosted faces can
+   never be shadowed by the sitewide Google Fonts Inter link in <head>, which uses a
+   different build with different line-height metrics — see REDESIGN-NOTES.md. */
+@font-face{font-family:"NSV2 DM Serif Display";src:url(../fonts/dm-serif-display-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NSV2 Inter";src:url(../fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NSV2 Inter";src:url(../fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"NSV2 Inter";src:url(../fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"NSV2 Inter";src:url(../fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+
+.nsv2{
+  --navy:#0B2A4A; --navy-80:#1D3550; --blue:#0F4C81;
+  --green:#1E8E3E;
+  --green-bright:#16A34A; --lime:#86EFAC; --mint:#E6F4EA;
+  --sky:#EAF4FD; --sky-2:#F4F9FE; --teal:#0F5560; --line:#D5E3EF;
+  --serif:"NSV2 DM Serif Display",Georgia,serif;
+  --sans:"NSV2 Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:1360px; --gutter:clamp(20px,6.5vw,100px);
+}
+.nsv2, .nsv2 *{box-sizing:border-box;margin:0;padding:0}
+/* html{scroll-behavior:smooth} already set sitewide (reduced-motion aware) in style.css */
+.nsv2{font-family:var(--sans);color:var(--navy);background:#fff;-webkit-font-smoothing:antialiased;line-height:normal}
+.nsv2 a{color:inherit;text-decoration:none}
+.nsv2 img{display:block;max-width:100%}
+.nsv2 .wrap{max-width:calc(var(--wrap) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.nsv2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Header ---------- */
+.nsv2 .hdr{position:sticky;top:0;z-index:50;background:rgba(244,249,254,.92);backdrop-filter:saturate(1.4) blur(8px);transition:box-shadow .2s}
+.nsv2 .hdr.scrolled{box-shadow:0 1px 0 var(--line),0 6px 20px rgba(11,42,74,.06)}
+.nsv2 .hdr .wrap{display:flex;align-items:center;gap:24px;height:80px;max-width:1440px;padding:0 54px}
+.nsv2 .brand{display:flex;align-items:center;gap:14px;margin-right:auto;flex:none;white-space:nowrap}
+.nsv2 .brand img{width:76px;height:auto}
+.nsv2 .brand b{display:block;font-weight:600;font-size:26px;letter-spacing:-.01em;line-height:1.1}
+.nsv2 .brand small{display:block;font-size:16px;color:var(--navy-80);margin-top:3px}
+.nsv2 .nav{display:flex;gap:clamp(22px,2.8vw,44px);align-items:center}
+.nsv2 .nav a{font-size:18px;font-weight:500;padding:8px 0;position:relative;white-space:nowrap}
+.nsv2 .nav a.on{color:var(--green)}
+.nsv2 .nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:2px;background:var(--green-bright)}
+.nsv2 .nav .dd::after{content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
+.nsv2 .hbtns{display:flex;gap:16px;margin-left:16px}
+.nsv2 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:9px;font-weight:600;font-size:18px;height:46px;padding:0 22px;border:2px solid transparent;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap}
+.nsv2 .btn svg{width:20px;height:20px;flex:none}
+.nsv2 .btn:active{transform:translateY(1px)}
+.nsv2 .btn-out{border-color:var(--green);color:var(--navy);background:#fff}
+.nsv2 .btn-out:hover{background:var(--mint)}
+.nsv2 .btn-fill{background:var(--green);color:#fff}
+.nsv2 .btn-fill:hover{background:#17773A;box-shadow:0 6px 16px rgba(30,142,62,.25)}
+
+/* ---------- Hero ---------- */
+.nsv2 .hero{position:relative;overflow:hidden;background:
+  radial-gradient(900px 420px at 30% 0%,#F6FBFF 0%,transparent 70%),
+  linear-gradient(180deg,var(--sky) 0%,#E3F0FB 100%);
+  min-height:515px;height:515px}
+.nsv2 .hero .contours{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.nsv2 .hero .art{position:absolute;top:0;right:0;height:100%;width:100%;pointer-events:none}
+.nsv2 .hero .wrap{position:relative;z-index:2}
+.nsv2 .hero-copy{max-width:660px;padding:30px 0 44px}
+.nsv2 .eyebrow{display:flex;align-items:center;gap:14px;color:var(--green);font-weight:700;font-size:20px;letter-spacing:.02em;text-transform:uppercase}
+.nsv2 .eyebrow::before{content:"";width:34px;height:3px;border-radius:2px;background:var(--green-bright)}
+.nsv2 .hero .eyebrow::before{display:none}
+.nsv2 h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem);line-height:.98;letter-spacing:-.01em;color:var(--navy);margin:12px 0 18px}
+.nsv2 .lead{font-size:20px;line-height:1.45;color:var(--navy-80);max-width:610px}
+.nsv2 .ctas{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}
+.nsv2 .ctas .btn{height:50px;font-size:19px;padding:0 30px}
+.nsv2 .ctas .btn-out{background:transparent}
+.nsv2 .trust{display:flex;align-items:center;margin-top:24px}
+.nsv2 .trust li{list-style:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-left:1.5px solid var(--line)}
+.nsv2 .trust li:first-child{padding-left:0;border-left:0}
+.nsv2 .trust svg{width:46px;height:46px;flex:none;color:var(--green)}
+.nsv2 .trust b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.nsv2 .trust b.sm{font-size:18px;font-weight:500;line-height:1.3}
+.nsv2 .trust span{display:block;font-size:17px;color:var(--navy-80);white-space:nowrap}
+.nsv2 .trust b.sm{white-space:nowrap}
+
+/* ---------- Services ---------- */
+.nsv2 .svc{position:relative;background:linear-gradient(180deg,#E3F0FB 0%,#EEF6FD 60%,#F4F9FE 100%);padding:14px 0 70px;overflow:hidden}
+.nsv2 .svc::before{content:"";position:absolute;left:-10%;bottom:-120px;width:60%;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(134,239,172,.25),transparent);pointer-events:none}
+.nsv2 .svc-head{display:grid;grid-template-columns:1fr auto 1fr;gap:0 60px;align-items:center}
+.nsv2 .svc-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.04;margin-top:10px;color:var(--navy)}
+.nsv2 .svc-head .div{width:1.5px;height:58px;background:#7FB58E;align-self:center}
+.nsv2 .svc-head p{font-size:21px;line-height:1.42;color:var(--navy-80)}
+.nsv2 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:28px}
+.nsv2 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--teal);box-shadow:0 10px 28px rgba(11,42,74,.10);isolation:isolate}
+.nsv2 .card .ph{aspect-ratio:16/6.6;overflow:hidden}
+.nsv2 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.nsv2 .card:hover .ph img{transform:scale(1.04)}
+.nsv2 .card .cap{position:relative;margin-top:-34px;margin-left:0;background:var(--teal);color:#fff;border-radius:0 14px 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 22px 20px}
+.nsv2 .card .cap svg.ic{width:40px;height:40px;color:#fff}
+.nsv2 .card h3{font-size:22px;font-weight:600;line-height:1.2}
+.nsv2 .card p{font-size:16px;line-height:1.4;color:#D6ECEC;margin-top:4px}
+.nsv2 .card .go{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--teal);display:grid;place-items:center;transition:transform .25s}
+.nsv2 .card .go svg{width:18px;height:18px}
+.nsv2 .card:hover .go{transform:translateX(4px)}
+.nsv2 .card a.stretch::after{content:"";position:absolute;inset:0;z-index:1}
+.nsv2 .card:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+
+/* ---------- Motion (enhancement only; .js is added by the site's own
+   reduced-motion-aware bootstrap script, not duplicated here) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .nsv2 .hero-copy>*{opacity:0;transform:translateY(14px);animation:nsv2-up .6s cubic-bezier(.2,.7,.2,1) forwards}
+  .js .nsv2 .hero-copy>*:nth-child(2){animation-delay:.08s}
+  .js .nsv2 .hero-copy>*:nth-child(3){animation-delay:.16s}
+  .js .nsv2 .hero-copy>*:nth-child(4){animation-delay:.24s}
+  .js .nsv2 .hero-copy>*:nth-child(5){animation-delay:.32s}
+  .js .nsv2 .hero .art .photo-in{opacity:0;transform:translateX(40px);animation:nsv2-photoin .9s .1s cubic-bezier(.2,.7,.2,1) forwards}
+  .nsv2 .hero .art .swoosh{transform-origin:100% 100%;animation:nsv2-drift 18s ease-in-out infinite alternate}
+}
+@keyframes nsv2-up{to{opacity:1;transform:none}}
+@keyframes nsv2-photoin{to{opacity:1;transform:none}}
+@keyframes nsv2-drift{to{transform:translateY(-6px) scaleY(1.03)}}
+
+/* ---------- Mobile menu ---------- */
+.nsv2 .m-art{display:none}
+.nsv2 .burger{display:none;width:44px;height:44px;border:0;background:transparent;border-radius:10px;color:var(--navy);cursor:pointer}
+.nsv2 .burger svg{width:28px;height:28px}
+.nsv2 .mnav{display:none}
+.nsv2 .mnav.open{display:block;position:fixed;inset:68px 0 0;background:#fff;z-index:49;padding:12px var(--gutter) 24px;overflow:auto}
+.nsv2 .mnav a{display:block;font-size:20px;font-weight:500;padding:14px 0;border-bottom:1px solid var(--line)}
+.nsv2 .mnav .mb{display:grid;gap:12px;margin-top:20px}
+.nsv2 .mnav .mb .btn{height:52px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1280px){
+  .nsv2 .nav{gap:26px}.nsv2 .nav a{font-size:16px}.nsv2 .btn{font-size:16px;height:42px;padding:0 16px}
+  .nsv2 .brand b{font-size:22px}.nsv2 .brand small{font-size:14px}.nsv2 .brand img{width:62px}
+  .nsv2 .hero-copy{max-width:540px}.nsv2 .lead{font-size:19px}.nsv2 .trust li{padding:0 18px}.nsv2 .trust span{font-size:15px}
+}
+@media (max-width:1060px){
+  .nsv2 .nav,.nsv2 .hbtns .btn-out span{display:none}
+  .nsv2 .hero-copy{max-width:470px}
+  .nsv2 .trust{flex-wrap:wrap;gap:14px 0}
+  .nsv2 .svc-head{grid-template-columns:1fr}.nsv2 .svc-head .div{display:none}.nsv2 .svc-head p{margin-top:14px;font-size:18px}
+  .nsv2 .cards{grid-template-columns:1fr 1fr}
+}
+@media (max-width:1060px){
+  .nsv2 .hero{height:auto}
+  .nsv2 .hero .art{display:none}
+  .nsv2 .m-art{display:block;margin:28px 0 0;position:relative}
+  .nsv2 .m-art .mob{display:none}
+  .nsv2 .hero-copy{max-width:640px;padding-bottom:0}
+  .nsv2 .burger{display:grid;place-items:center}
+  .nsv2 .hbtns .btn-out{width:44px;padding:0}
+}
+@media (max-width:767px){
+  .nsv2 .hbtns{display:none}
+  .nsv2 .m-art .tab{display:none}.nsv2 .m-art .mob{display:block}
+  .nsv2 .hdr .wrap{padding:0 16px;gap:10px}
+  .nsv2 .brand{flex:1 1 auto;min-width:0}.nsv2 .brand img{width:48px}.nsv2 .brand b{font-size:18px}.nsv2 .brand small{font-size:12.5px}
+  .nsv2 .mnav.open{inset:68px 0 0}
+  .nsv2 .hdr .wrap{height:68px}
+  .nsv2 .hero{min-height:0}
+  .nsv2 .hero .art{display:none}
+  .nsv2 .hero-copy{padding:28px 0 0;max-width:none}
+  .nsv2 .eyebrow{font-size:14px}
+  .nsv2 .lead{font-size:18px}
+  .nsv2 .ctas{gap:12px}.nsv2 .ctas .btn{flex:1 1 100%;font-size:18px}
+  .nsv2 .trust{display:grid;grid-template-columns:1fr;gap:12px;margin-top:24px}
+  .nsv2 .trust li{border:0;padding:0}
+  .nsv2 .trust svg{width:38px;height:38px}
+  .nsv2 .m-art{margin:24px calc(-1*var(--gutter)) 0}
+  .nsv2 .cards{grid-template-columns:1fr}
+}

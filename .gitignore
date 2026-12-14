@@ -11,3 +11,7 @@ uploads/*
 .impeccable/
 
 NS-Ecological-rebuild-kit/
+
+node_modules/
+test-results/
+playwright-report/

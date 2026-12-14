@@ -50,7 +50,7 @@ INSERT INTO settings (`key`, `value`) VALUES
 INSERT INTO pages (page, section_key, heading, subheading, body, image_path, extra_json, sort_order, published) VALUES
 ('home','hero','Cleaner Spaces, Healthier People','Pest Control & Cleaning Services',
  'Professional pest control and industrial cleaning solutions for factories, offices, and homes across Bangladesh.',
- 'assets/img/work/sewing-floor-spray-lg.webp', NULL, 1, 1),
+ 'assets/img/home-v2/factory-sewing-floor-spraying-lg.webp', NULL, 1, 1),
 
 ('home','feature_strip', NULL, NULL, NULL, NULL,
  '[{"heading":"Trained professionals","body":"Skilled, uniformed staff who know the job well."},{"heading":"Safe and effective","body":"Safe products that work, and that protect your people, your goods, and your home."},{"heading":"Fair and clear pricing","body":"No hidden costs. Just honest quotes."}]',

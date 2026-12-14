@@ -1648,4 +1648,138 @@ dropdown relies on and gave a false "it's broken" reading at first).
 5. Match client's reference preview: real 5.0★ trust-row stat, clearer
    service-card icons
 6. Inner-page QA (§3): fix broken sitewide WhatsApp default text, add
-   Escape-to-close on both nav menus (this round)
+   Escape-to-close on both nav menus
+7. Isolated re-port of header+hero+services from design-ref/index.html,
+   proven with a pixelmatch visual-diff test (this round)
+
+## Round 5 — isolated re-port from design-ref/index.html + pixel-diff proof (2026-12-14)
+
+### Why this round happened
+The previous hero/services work (rounds 2–5 above) was my own interpretation
+of a PNG mock. This round the client supplied a real, pixel-accurate static
+reference — `design-ref/index.html` (plus `design-ref/fonts/`, `design-ref/img/`)
+— and asked for an exact 1:1 port, isolated from the rest of the site's CSS,
+proven with an automated screenshot diff rather than eyeballing it.
+
+### Root cause of the earlier mismatch
+The site's existing `assets/css/style.css` already defined `.hero`, `.btn`,
+`.card`, `.eyebrow`, `.art` etc. for the old homepage hero and other pages'
+`.page-hero`/`.service-card--premium` components. Layering new markup under
+the same class names let old rules silently win in places. Fix: a wholly
+separate, class-prefixed stylesheet, loaded last, with the old homepage-only
+hero markup and CSS deleted outright (not patched).
+
+### What changed
+- **`assets/css/home-v2.css`** (new): the reference's entire `<style>` block,
+  copied with every selector prefixed `.nsv2` (including `:root` → `.nsv2`,
+  and inside every media query), same rule order, same `@font-face`/media
+  queries. `*`, `html`, `body` (which can't literally be prefixed) map onto
+  `.nsv2` and `.nsv2 *` instead. `@keyframes up/photoin/drift` renamed
+  `nsv2-up/nsv2-photoin/nsv2-drift` to avoid any sitewide name collision.
+  Self-hosted `DM Serif Display`/`Inter` are renamed `NSV2 DM Serif
+  Display`/`NSV2 Inter` in both the `@font-face` rules and the `--serif`/
+  `--sans` tokens — **not** cosmetic: the sitewide Google Fonts `<link>` in
+  `header.php` already registers a different-metrics `Inter` build, and an
+  identically-named local `@font-face` was losing that race, silently
+  inheriting the sitewide `body{line-height:1.6}` instead of the reference's
+  unset/`normal` line-height. That one swallowed `line-height` cascade was
+  the actual cause of a ~25–29% pixel-diff at 1024/390px before the fix
+  (text sitting 3–8px taller per line, compounding down the page) — adding
+  `line-height:normal` to `.nsv2` fixed it outright.
+- **`app/partials/header.php`**: the visible `<header>` is now behind
+  `if (!empty($homeV2))` — true branch renders design-ref's own
+  `hdr`/`nav`/`brand`/`hbtns`/`burger`/`mnav` markup 1:1 (CMS-driven
+  text/links: `tel_url()`, `whatsapp_url()`, `$currentPage` active state),
+  wrapped in `<div class="nsv2">`; false branch (every other page) is the
+  unchanged `.site-header`. `<head>` gained an `$extraStylesheets` hook
+  (array of paths, each emitted as a `<link>` right after `style.css`) so
+  `index.php` can load `home-v2.css` last without duplicating `<head>`.
+  Self-contained burger-toggle / scroll-shadow / Escape-to-close script
+  ported from design-ref's inline `<script>`, adapted to reuse the site's
+  existing reduced-motion-aware `html.js` bootstrap instead of adding a
+  second unconditional one.
+- **`index.php`**: old `<section class="hero">` (SVG swoosh/video toggle)
+  and old `<section id="services">` deleted outright, replaced by design-
+  ref's hero+services markup 1:1 (same classes, same SVG path data, same
+  three SVG hero variants — desktop `.art`, tablet `.m-art .tab`, mobile
+  `.m-art .mob`), wrapped in `<div class="nsv2">`, CMS values substituted
+  in (`$hero['heading'/'subheading'/'body'/'image_path']`, `count($clients)`,
+  service card links via `base_url()`). The old `$avgRating`/"★ Client
+  Reviews" trust-row item (added last round) is gone — the trust row is
+  back to exactly 3 literal items (28+ Factories Served · Government-
+  Approved Licence · Dhaka & Chattogram), matching the reference exactly.
+  There was never a dedicated "show rating" toggle to disable — it was
+  inline PHP — so nothing else needed removing from the database/seed beyond
+  the hero's own image path.
+- **Hero/card photos**: `design-ref/img/factory-sewing-floor-spraying-lg.webp`
+  is the *same* technician-spraying photo already used sitewide (confirmed
+  by eye against `assets/img/work/sewing-floor-spray-lg.webp`), just the
+  client's fresh export for this mock — copied to
+  `assets/img/home-v2/` and the `pages` row's `image_path` (+ `seed.sql`)
+  updated to it, so the CMS hero-image field stays admin-editable. The three
+  service-card photos and the header's horizontally-cropped logo lockup
+  (`design-ref/img/logo.png`, a different crop of the same real NS
+  Ecological Services mark already used elsewhere — compared pixel-by-eye
+  against `assets/img/logo.png`) were likewise copied into
+  `assets/img/home-v2/` rather than referenced from `design-ref/`.
+  `assets/fonts/` is new (self-hosted `DM Serif Display`/`Inter` woff2s,
+  copied from `design-ref/fonts/`).
+- **`assets/css/style.css`**: removed the now-orphaned old-hero-only rules
+  (bare `.hero`, `.hero__texture`, `.hero__trust-row`/`.hero__trust-item*`,
+  `.hero__media--mobile`/`.hero__media-mobile-*`, `.hero__video-toggle`/
+  `.hero__video-tap`/`.hero__video-wrap`, the old `.hero .hero__media`
+  rules, and the now-fully-dead `@media (max-width:899px)` block). Kept
+  everything inner pages still use: `.hero__inner`/`.hero__copy`(+`h1`/
+  `.lede`), `.hero__actions` (reused by Home's own About/inspection
+  sections), `.page-hero` and `.page-hero .hero__media*`, `.hero__wave-
+  divider`. Verified via `grep -rl` across every `.php` file before
+  deleting anything.
+
+### Known regression (flagged, not hidden)
+The old homepage hero supported an admin-toggleable video hero
+(`hero_media_type`/`hero_video_*` settings, `.hero__video-toggle`/
+`.hero__video-wrap`). design-ref has no video variant, and "exactly ONE
+hero, matching design-ref" was explicit, so the nsv2 hero is photo-only —
+the video-hero feature no longer has anywhere to render on the homepage.
+The settings/video files are untouched (not deleted), so this is reversible
+if the client wants the video option back in a future round.
+
+### Visual-diff test (`tests/visual-home.spec.js`)
+New `package.json`/`playwright.config.js` (`@playwright/test`, `pixelmatch`,
+`pngjs` as devDependencies, gitignored `node_modules/`). For each of
+1210/1440/1536/1024/390px (1000px tall viewport, `reducedMotion:'reduce'`,
+fonts awaited via `document.fonts.ready`, non-scrolled header), it
+screenshots `design-ref/index.html` and `/` clipped to the `#services`
+section's bottom edge, hides the live site's sitewide
+`.mobile-contact-bar`/`.floating-actions` (legitimately out of scope — they
+don't exist in the standalone reference and aren't part of header/hero/
+services), and fails above 3% pixel difference. Saves
+`baseline-<w>.png`/`ours-<w>.png`/`diff-<w>.png` per width to
+`redesign-v2-screenshots/visual-diff/`. **Final result, every width well
+under the 3% ceiling:**
+
+| width | diff |
+|---|---|
+| 1210px | 0.38% |
+| 1440px | 0.25% |
+| 1536px | 0.24% |
+| 1024px | 0.11% |
+| 390px | 0.00% |
+
+Run with `npx playwright test tests/visual-home.spec.js`.
+
+### Verification performed this round
+- The pixel-diff suite above, passing at all 5 required widths.
+- `php -l` on every changed `.php` file — clean.
+- Manual spot-check (Playwright MCP) of `/`, `/about`, `/pest-control`,
+  `/cleaning-service#factory-cleaning` at 1440/768/1024/390px — zero
+  console errors/warnings on any of them.
+- Homepage mobile burger menu: opens, lists all 7 links + Call/WhatsApp,
+  closes on Escape (focus returns to the burger button).
+- Homepage quote form: submitted end-to-end (name/phone/service), redirected
+  to `?lead=sent`, row confirmed written to the dev `leads` table.
+- No horizontal overflow at 390/768/1024/1440px (`scrollWidth === clientWidth`
+  checked directly, not eyeballed).
+- Inner pages (`/about`, `/pest-control`) still render their unchanged
+  `.site-header`/`.page-hero` correctly — the `$homeV2` conditional in
+  `header.php` doesn't affect them.

@@ -5,6 +5,8 @@ require_once __DIR__ . '/app/bootstrap.php';
 $pageTitle = 'NS Ecological Services — Pest Control & Cleaning in Dhaka & Chattogram, Bangladesh';
 $metaDescription = 'Pest control and professional cleaning for factories, offices and homes across Dhaka and Chattogram. Trained team, safe products, clear quotes.';
 $currentPage = 'home';
+$homeV2 = true;
+$extraStylesheets = ['assets/css/home-v2.css'];
 
 $hero = get_page_section('home', 'hero');
 $servicesIntro = get_page_section('home', 'services_intro');
@@ -19,7 +21,6 @@ $generalCleaning = get_service_by_slug('home-cleaning');
 
 $clients = get_clients();
 $reviews = get_reviews(true);
-$avgRating = $reviews ? round(array_sum(array_column($reviews, 'rating')) / count($reviews), 1) : null;
 
 $heroMediaType = setting('hero_media_type', 'photo');
 $heroVideoMp4 = setting('hero_video_mp4_path');
@@ -39,177 +40,124 @@ include __DIR__ . '/app/partials/header.php';
 <?php include __DIR__ . '/app/partials/flash-message.php'; ?>
 
 <?php if ($hero): ?>
-<!-- B. Hero -->
-<section class="hero">
-  <div class="hero__texture" aria-hidden="true">
-    <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <pattern id="contour" width="120" height="120" patternUnits="userSpaceOnUse">
-          <path d="M0,60 Q30,0 60,60 T120,60" fill="none" stroke="#0F4C81" stroke-width="1" opacity="0.06"></path>
-          <path d="M0,100 Q30,40 60,100 T120,100" fill="none" stroke="#16A34A" stroke-width="1" opacity="0.05"></path>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#contour)"></rect>
-    </svg>
-  </div>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <clipPath id="heroClip" clipPathUnits="userSpaceOnUse">
-        <path d="M1150 0 C 905 120, 770 330, 810 540 L 1536 540 L 1536 0 Z"/>
-      </clipPath>
-      <clipPath id="heroClipBB" clipPathUnits="objectBoundingBox">
-        <path d="M0.7487 0 C 0.5892 0.2222, 0.5013 0.6111, 0.5273 1 L 1 1 L 1 0 Z"/>
-      </clipPath>
-      <linearGradient id="swoosh" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0" stop-color="#16A34A"/>
-        <stop offset="1" stop-color="#86EFAC"/>
-      </linearGradient>
-    </defs>
+<!-- B+C. Hero + Services — ported 1:1 from design-ref/index.html, scoped under
+     .nsv2 (assets/css/home-v2.css) so it can never collide with .hero/.btn/.card
+     rules elsewhere in style.css. Text/image/link values are CMS-driven; markup,
+     classes and SVG path data match the reference exactly. -->
+<div class="nsv2">
+<section class="hero" aria-labelledby="hero-h">
+  <svg class="contours" viewBox="0 0 1536 515" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="#C9DDF0" stroke-width="1">
+      <path d="M-20 70 C 200 30, 360 120, 560 80 S 900 20, 1100 60"/>
+      <path d="M-20 160 C 180 120, 380 210, 600 170 S 880 110, 1020 150"/>
+      <path d="M-20 260 C 220 220, 420 300, 620 260 S 860 210, 960 240"/>
+      <path d="M-20 360 C 160 330, 380 400, 600 360 S 820 320, 900 350"/>
+    </g>
   </svg>
 
-  <div class="container hero__inner">
-    <div class="hero__copy">
+  <?php $heroAlt = 'NS Ecological Services technician spraying a garment factory sewing floor'; ?>
+  <svg class="art" viewBox="0 0 1536 515" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="<?= e($heroAlt) ?>">
+    <defs>
+      <clipPath id="heroClip">
+        <path d="M1150 0 C 975 60, 812 205, 790 360 C 780 440, 820 495, 905 515 L1536 515 L1536 0 Z"/>
+      </clipPath>
+      <linearGradient id="sw1" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#16A34A"/><stop offset=".55" stop-color="#3CC164"/><stop offset="1" stop-color="#9BE7A9"/>
+      </linearGradient>
+      <linearGradient id="sw2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#22B04F"/><stop offset="1" stop-color="#7DDC8F"/>
+      </linearGradient>
+      <linearGradient id="feather" x1="0" x2="1">
+        <stop offset="0" stop-color="#EAF4FD" stop-opacity=".85"/><stop offset=".16" stop-color="#EAF4FD" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g clip-path="url(#heroClip)"><g class="photo-in">
+      <image href="<?= e(base_url($hero['image_path'])) ?>" x="760" y="-30" width="900" height="600" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="760" y="0" width="420" height="515" fill="url(#feather)"/>
+    </g></g>
+    <path d="M1132 0 L1192 0 C 1010 58, 862 190, 812 330 C 836 205, 960 70, 1132 0 Z" fill="url(#sw2)"/>
+    <g class="swoosh">
+      <path d="M860 515 C 1080 512, 1320 440, 1536 268 L1536 352 C 1360 470, 1150 515, 960 515 Z" fill="url(#sw1)"/>
+      <path d="M965 515 C 1170 512, 1380 450, 1536 360 L1536 515 Z" fill="#C8F2D2" opacity=".92"/>
+    </g>
+    <path d="M0 470 C 230 430, 520 500, 880 515 L0 515 Z" fill="#DDF0E4" opacity=".8"/>
+  </svg>
+
+  <div class="wrap">
+    <div class="hero-copy">
       <p class="eyebrow"><?= e($hero['subheading']) ?></p>
-      <h1><?= e($hero['heading']) ?></h1>
-      <p class="lede"><?= e($hero['body']) ?></p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#inspection">Request a Free Inspection &rarr;</a>
-        <a class="btn btn--ghost" href="#services">Explore Services</a>
+      <h1 id="hero-h"><?php if ($hero['heading'] === 'Cleaner Spaces, Healthier People'): ?>Cleaner Spaces,<br>Healthier People<?php else: ?><?= e($hero['heading']) ?><?php endif; ?></h1>
+      <p class="lead"><?= e($hero['body']) ?></p>
+      <div class="ctas">
+        <a class="btn btn-fill" href="#inspection">Request a Free Inspection <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-out" href="#services">Explore Services</a>
       </div>
-      <div class="hero__trust-row">
+      <ul class="trust">
         <?php if ($clients): ?>
-          <div class="hero__trust-item">
-            <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V9l6-4 6 4v12"/><path d="M15 21V11l6-3v13"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>
-            <div><strong><?= count($clients) ?>+</strong><span>Factories Served</span></div>
-          </div>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 42V22l10 7v-7l10 7v-7l10 7V8h6v34z"/><path d="M12 36h4M21 36h4M30 36h4"/></svg><div><b><?= count($clients) ?>+</b><span>Factories Served</span></div></li>
         <?php endif; ?>
-        <?php if ($avgRating): ?>
-          <div class="hero__trust-item">
-            <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z"/></svg>
-            <div><strong><?= e(number_format($avgRating, 1)) ?>&#9733;</strong><span>Client Reviews</span></div>
-          </div>
-        <?php endif; ?>
-        <div class="hero__trust-item">
-          <svg class="hero__trust-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-          <div><a href="<?= e(base_url('company-profile')) ?>"><strong>Government-Approved</strong><span>Licence</span></a></div>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 4 7 10v12c0 11 7.3 18.5 17 22 9.7-3.5 17-11 17-22V10z"/><path d="m16 24 6 6 11-12"/></svg><div><b class="sm">Government-<br>Approved Licence</b></div></li>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><div><b class="sm">Dhaka &amp;<br>Chattogram</b></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="m-art">
+    <svg class="tab" viewBox="0 0 900 430" role="img" aria-label="<?= e($heroAlt) ?>" style="display:block;width:100%;height:auto">
+      <defs><clipPath id="tClip"><path d="M0 70 C 260 0, 600 -10, 900 46 L900 430 L0 430 Z"/></clipPath>
+      <linearGradient id="tsw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#9BE7A9"/></linearGradient></defs>
+      <image href="<?= e(base_url($hero['image_path'])) ?>" x="0" y="0" width="900" height="430" preserveAspectRatio="xMidYMid slice" clip-path="url(#tClip)"/>
+      <path d="M0 430 C 330 424, 680 380, 900 290 L900 340 C 690 420, 360 430, 90 430 Z" fill="url(#tsw)"/>
+      <path d="M150 430 C 450 426, 740 390, 900 350 L900 430 Z" fill="#C8F2D2"/>
+    </svg>
+    <svg class="mob" viewBox="0 0 390 300" role="img" aria-label="<?= e($heroAlt) ?>" style="display:block;width:100%;height:auto">
+      <defs><clipPath id="mClip"><path d="M0 40 C 120 0, 260 0, 390 28 L390 300 L0 300 Z"/></clipPath>
+      <linearGradient id="msw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#9BE7A9"/></linearGradient></defs>
+      <image href="<?= e(base_url($hero['image_path'])) ?>" x="0" y="0" width="390" height="300" preserveAspectRatio="xMidYMid slice" clip-path="url(#mClip)"/>
+      <path d="M0 300 C 140 296, 290 266, 390 214 L390 246 C 290 290, 150 300, 40 300 Z" fill="url(#msw)"/>
+      <path d="M60 300 C 190 298, 320 272, 390 250 L390 300 Z" fill="#C8F2D2"/>
+    </svg>
+  </div>
+</section>
+
+<?php if ($servicesIntro && $pestControl): ?>
+<section class="svc" id="services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <div class="svc-head">
+      <div><p class="eyebrow">Our Services</p><h2 id="svc-h"><?php if ($servicesIntro['heading'] === 'Our services'): ?>Comprehensive cleaning and<br>pest control solutions.<?php else: ?><?= e($servicesIntro['heading']) ?><?php endif; ?></h2></div>
+      <span class="div" aria-hidden="true"></span>
+      <p>We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/fogging-sewing-floor-jinnat-apparels-lg.webp')) ?>" alt="Technician fogging a garment factory floor" loading="lazy" width="1600" height="1200"></div>
+        <div class="cap">
+          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><ellipse cx="20" cy="23" rx="7" ry="10"/><circle cx="20" cy="11" r="4"/><path d="M13 19H6M13 26H6M14 32l-5 4M27 19h7M27 26h7M26 32l5 4M17 8l-3-4M23 8l3-4M20 15v18"/></svg>
+          <div><h3><a class="stretch" href="<?= e(base_url('pest-control')) ?>">Pest Control Services</a></h3><p>Safe and effective pest management for long-term protection.</p></div>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
-      </div>
+      </article>
+      <article class="card">
+        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/spraying-industrial-dryers-laundry-lg.webp')) ?>" alt="Technician treating industrial machinery on a factory floor" loading="lazy" width="1600" height="1200"></div>
+        <div class="cap">
+          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 4 17 20M12 20h12l2 4-4 12H8l2-12z"/><path d="M14 28v6M18 28v6M31 10l3-1M32 15h3M30 20l3 2"/></svg>
+          <div><h3><a class="stretch" href="<?= e(base_url('cleaning-service')) ?>#factory-cleaning">Industrial Cleaning</a></h3><p>Professional cleaning for factories, offices and large facilities.</p></div>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </article>
+      <article class="card">
+        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/washroom-drain-spraying-lg.webp')) ?>" alt="Technician cleaning and treating a washroom" loading="lazy" width="1600" height="1200"></div>
+        <div class="cap">
+          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 20 6l15 13"/><path d="M9 16v18h22V16"/><path d="M17 34v-9h6v9"/></svg>
+          <div><h3><a class="stretch" href="<?= e(base_url('cleaning-service')) ?>">General Cleaning</a></h3><p>Reliable and hygienic cleaning for homes and workplaces.</p></div>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </article>
     </div>
-  </div>
-
-  <?php $heroAlt = 'NS Ecological Services technician spraying along a garment factory sewing floor'; ?>
-  <div class="hero__media">
-    <svg class="hero__swoosh" viewBox="0 0 1536 540" preserveAspectRatio="xMaxYMid meet" xmlns="http://www.w3.org/2000/svg"<?= $useHeroVideo ? ' aria-hidden="true"' : ' role="img" aria-label="' . e($heroAlt) . '"' ?>>
-      <?php if (!$useHeroVideo): ?>
-        <image href="<?= e(base_url($hero['image_path'])) ?>" x="700" y="0" width="836" height="540" preserveAspectRatio="xMidYMid slice" clip-path="url(#heroClip)"></image>
-      <?php endif; ?>
-      <path d="M1162 0 C 915 124, 782 334, 822 540" fill="none" stroke="#16A34A" stroke-width="2" opacity=".55"></path>
-      <path d="M900 540 C 1120 520, 1340 450, 1536 300 L 1536 380 C 1370 480, 1160 540, 980 540 Z" fill="url(#swoosh)"></path>
-      <path d="M1000 540 C 1220 530, 1400 480, 1536 410 L 1536 540 Z" fill="#BBF7D0" opacity=".9"></path>
-      <path d="M0 500 C 250 470, 520 520, 860 540 L 0 540 Z" fill="#E6F4EA"></path>
-    </svg>
-    <?php if ($useHeroVideo): ?>
-      <div class="hero__video-wrap">
-        <video id="heroVideo" muted loop playsinline preload="none" poster="<?= e(base_url($heroVideoPoster)) ?>" aria-label="NS Ecological Services technician fogging a warehouse aisle">
-          <source data-src="<?= e(base_url($heroVideoWebm)) ?>" type="video/webm">
-          <source data-src="<?= e(base_url($heroVideoMp4)) ?>" type="video/mp4">
-        </video>
-        <button type="button" class="hero__video-toggle" aria-label="Play video"></button>
-        <button type="button" class="hero__video-tap" aria-label="Play video">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(8,44,76,.55)"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="#fff"/></svg>
-        </button>
-      </div>
-    <?php endif; ?>
-  </div>
-
-  <div class="hero__media--mobile">
-    <div class="hero__media-mobile-frame">
-      <?php if ($useHeroVideo): ?>
-        <video id="heroVideoMobile" muted loop playsinline preload="none" poster="<?= e(base_url($heroVideoPoster)) ?>" aria-label="NS Ecological Services technician fogging a warehouse aisle">
-          <source data-src="<?= e(base_url($heroVideoWebm)) ?>" type="video/webm">
-          <source data-src="<?= e(base_url($heroVideoMp4)) ?>" type="video/mp4">
-        </video>
-        <button type="button" class="hero__video-toggle" aria-label="Play video"></button>
-        <button type="button" class="hero__video-tap" aria-label="Play video">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(8,44,76,.55)"/><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="#fff"/></svg>
-        </button>
-      <?php else: ?>
-        <img src="<?= e(base_url($hero['image_path'])) ?>" width="1600" height="1200" alt="<?= e($heroAlt) ?>" loading="eager" fetchpriority="high">
-      <?php endif; ?>
-    </div>
-    <svg class="hero__media-mobile-swoosh" viewBox="0 0 400 48" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 32 C110 4 260 46 400 12 L400 48 L0 48 Z" fill="url(#swoosh)"></path>
-    </svg>
   </div>
 </section>
 <?php endif; ?>
-
-<?php if ($servicesIntro && $pestControl): ?>
-<!-- C. Our Services: comes directly after the hero. The old "Trained professionals /
-     Safe and effective / Fair pricing" strip that used to live here was folded into
-     Why Choose Us's 5-point list below (E), which already covers the same facts
-     (trained/uniformed, safe & effective, clear pricing) in fuller form — see
-     REDESIGN-NOTES.md for this decision. -->
-<section class="section" id="services">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__main">
-        <p class="eyebrow">Our Services</p>
-        <h2><?= e($servicesIntro['heading'] === 'Our services' ? 'Comprehensive cleaning and pest control solutions.' : $servicesIntro['heading']) ?></h2>
-      </div>
-      <div class="section-header__aside">
-        <p>We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.</p>
-      </div>
-    </div>
-
-    <div class="services-grid__cards services-grid__cards--premium">
-      <a class="service-card service-card--premium" href="<?= e(base_url('pest-control')) ?>">
-        <div class="service-card__media">
-          <img src="<?= e(base_url('assets/img/work/sewing-floor-fogging-lg.webp')) ?>" alt="" loading="lazy">
-        </div>
-        <div class="service-card__caption">
-          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="2"/><path d="M8.5 5.5 6.3 3.3M15.5 5.5l2.2-2.2M12 9v10"/><ellipse cx="12" cy="14" rx="4" ry="5.5"/><path d="M8 10.5 4 9M8 14H3M8 17.5l-3.5 2M16 10.5 20 9M16 14h5M16 17.5l3.5 2"/></svg>
-          <h3>Pest Control Services</h3>
-          <p>Cockroach, rodent, termite, mosquito and other pest treatments.</p>
-        </div>
-        <span class="service-card__arrow" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </a>
-
-      <a class="service-card service-card--premium" href="<?= e(base_url('cleaning-service')) ?>#factory-cleaning">
-        <div class="service-card__media">
-          <img src="<?= e(base_url('assets/img/work/corridor-daylight-lg.webp')) ?>" alt="" loading="lazy">
-        </div>
-        <div class="service-card__caption">
-          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9l-6.5 4.5V9L9 13.5V4a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1Z"/><path d="M7 18v-3M12 18v-3M17 18v-3"/></svg>
-          <h3>Industrial Cleaning</h3>
-          <p>Professional cleaning for factories, warehouses and large facilities.</p>
-        </div>
-        <span class="service-card__arrow" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </a>
-
-      <a class="service-card service-card--premium" href="<?= e(base_url('cleaning-service')) ?>#home-cleaning">
-        <div class="service-card__media">
-          <img src="<?= e(base_url('assets/img/cleaning/home-cleaning.webp')) ?>" alt="" loading="lazy">
-        </div>
-        <div class="service-card__caption">
-          <svg class="service-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></svg>
-          <h3>General Cleaning</h3>
-          <p>Reliable and hygienic cleaning for homes and workplaces.</p>
-        </div>
-        <span class="service-card__arrow" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </span>
-      </a>
-    </div>
-
-    <p class="services-more-link">Also: <a href="<?= e(base_url('cleaning-service')) ?>">Termite</a> &middot; <a href="<?= e(base_url('cleaning-service')) ?>">Fumigation</a> &middot; <a href="<?= e(base_url('cleaning-service')) ?>">Water tank cleaning</a> &middot; <a href="<?= e(base_url('cleaning-service')) ?>">Carpet &amp; sofa</a> &middot; <a href="<?= e(base_url('treatments')) ?>">All 13 treatments &rarr;</a></p>
-  </div>
-</section>
+</div>
 <?php endif; ?>
 
 <?php if ($clients): ?>
