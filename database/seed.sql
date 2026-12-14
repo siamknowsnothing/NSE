@@ -17,7 +17,7 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('phone_dhaka_2', '+880 1977-234334'),
 ('address_dhaka', 'Plot 21, Akash Plaza (1st Floor), Room 220, Sector 9, Uttara, Dhaka 1230'),
 ('facebook_url', 'https://www.facebook.com/nsecologicalservices/'),
-('logo_path', 'assets/img/logo.png'),
+('logo_path', 'assets/img/logo-og.webp'),
 ('favicon_16_path', 'assets/img/favicon-16.png'),
 ('favicon_32_path', 'assets/img/favicon-32.png'),
 ('profile_pdf_path', 'uploads/company-profile.pdf'),

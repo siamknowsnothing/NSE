@@ -254,7 +254,7 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
       ?>
         <div class="client-card<?= $shown > 12 ? ' client-card--extra' : '' ?>" data-client-name="<?= e(mb_strtolower($client['name'])) ?>">
           <?php if ($client['logo_path']): ?>
-            <img src="<?= e(base_url($client['logo_path'])) ?>" alt="<?= e($client['name']) ?>">
+            <img src="<?= e(base_url($client['logo_path'])) ?>" alt="<?= e($client['name']) ?>" loading="lazy">
           <?php else: ?>
             <span class="client-avatar client-avatar--tint-<?= $shown % 4 ?>" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($client['name'], 0, 1))) ?></span>
             <span><?= e($client['name']) ?></span>

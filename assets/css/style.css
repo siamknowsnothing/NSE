@@ -1,13 +1,17 @@
 /* ===== NS Ecological Services — Blue & Green design system (v2) ===== */
 /* Self-hosted to match the approved hero/services exactly (home-v2.css) and
-   to drop the render-blocking Google Fonts round-trip for Latin text — see
-   REDESIGN-NOTES.md, "Final polish" round, decision 1. Hind Siliguri (Bangla)
-   has no local file here, so it stays on the Google Fonts link below. */
+   to drop the render-blocking Google Fonts round-trip — see REDESIGN-NOTES.md,
+   "Final polish" round, decision 1. Hind Siliguri (Bangla) was self-hosted
+   too in Round 7 (bengali unicode-range subset only — the site never needs
+   its latin/latin-ext subsets, Inter covers all Latin text). */
 @font-face { font-family: 'DM Serif Display'; src: url('../fonts/dm-serif-display-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Hind Siliguri'; src: url('../fonts/hind-siliguri-bengali-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1; }
+@font-face { font-family: 'Hind Siliguri'; src: url('../fonts/hind-siliguri-bengali-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1; }
+@font-face { font-family: 'Hind Siliguri'; src: url('../fonts/hind-siliguri-bengali-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1; }
 :root {
   --navy: #082C4C;
   --blue: #0F4C81;

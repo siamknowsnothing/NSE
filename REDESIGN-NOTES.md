@@ -2548,3 +2548,86 @@ carries over correctly once deployed.
 changes don't touch the protected markup). Verified both new strings
 render correctly in the browser tab and the homepage console stays
 clean.
+
+## Round 7 — Performance / Core Web Vitals (2026-12-15)
+
+No Lighthouse or Chrome DevTools MCP tool is available in this
+environment (same limitation noted in earlier rounds), so this was
+measured with Playwright's own Performance/Resource Timing APIs against
+the local dev server — a real lab measurement, just not a full
+Lighthouse report. TTFB (~50ms), DOMContentLoaded (~310ms) and the load
+event (~330ms) are all excellent on local PHP, as expected; the
+meaningful findings were in request count and payload, not timing.
+
+**Found and fixed — a second CDN dependency, same shape as the Admin
+round's Inter fix.** The public site (not just admin) still loaded one
+Google Font over the network: Hind Siliguri, used for the Bangla pest-
+name pills (`--font-bn` in `style.css`) sitewide. This was a known,
+already-documented gap from an earlier round's own code comment
+("Hind Siliguri ... has no local file here, so it stays on the Google
+Fonts link below"). Downloaded the three weights actually requested
+(400/600/700), **bengali-subset only** — the site never needs this
+font's latin/latin-ext glyphs since Inter already covers all Latin
+text — added them as self-hosted `@font-face` rules in `style.css`
+alongside the existing Inter/DM Serif Display ones, and removed the
+`<link rel="preconnect">`/Google Fonts `<link>` from `header.php`.
+While doing this, found and removed a second problem in the same
+`<head>`: a **duplicate pair of favicon `<link>` tags** — one set from
+this session's earlier 404/Admin round restoring them near the top of
+`<head>`, a second, older set further down near the Open Graph tags
+that my earlier search had missed. Removed the duplicate, kept the
+complete set (favicon.ico + 32px + 16px + apple-touch-icon) at the top.
+Verified visually that Bangla text (e.g. treatment card pills like
+"তেলাপোকা", "ইঁদুর", "উইপোকা") still renders correctly with the
+self-hosted font, and confirmed via `performance.getEntriesByType`
+that zero `googleapis.com`/`gstatic.com` requests remain anywhere on
+the site.
+
+**Found and fixed — an oversized default social-share image.**
+`logo.png` (1296×1213, 872KB) was the `logo_path` CMS setting — used as
+the fallback Open Graph / Twitter Card image and the JSON-LD
+`organization_schema()` `image` field on every page that doesn't set
+its own `$ogImage` (About, Company Profile, Contact, Privacy, 404). An
+872KB image doesn't affect on-page Core Web Vitals (OG images are only
+fetched by social/chat-app crawlers generating a link preview, not by
+the visitor's own browser), but it does mean WhatsApp — this business's
+primary contact channel — has to pull nearly a megabyte to generate a
+link preview on someone's mobile data, which is exactly the budget-
+Android-phone scenario the project's performance standard calls out.
+Converted it to WebP at 1200×1123 (179KB, an ~80% reduction, lossy RGB
+with lossless alpha so the transparent background and text edges stay
+crisp — visually verified, no artifacts) as `assets/img/logo-og.webp`,
+and updated the `logo_path` setting in both `database/seed.sql` and the
+live dev DB. Also found `logo-icon.png` (582KB) sitting in
+`assets/img` completely unreferenced by any code path or setting — left
+it alone (not asked to delete files, and it's never served to a
+visitor either way) but flagged here as safe to clean up later.
+
+**Checked and left alone — a larger, out-of-scope item:** no image on
+the site uses `srcset`/responsive sizes — every image (hero photos,
+treatment photos, client cards) serves one fixed resolution to every
+device, so a 390px-wide phone downloads the same "lg" WebP as a 1440px
+desktop. This is a real, CLAUDE.md-relevant gap ("Responsive image
+sizes" is an explicit requirement), but fixing it properly means
+generating 2–3 size variants for dozens of images plus updating the
+CMS upload pipeline so new uploads get multi-size variants
+automatically — a genuine engineering project, not a same-session polish
+fix. Documented here and in the final content/next-steps list rather
+than attempted partially.
+
+Also added `loading="lazy"` to the one conditional client-logo `<img>`
+in `profile.php` (currently dead code — no seeded client has
+`logo_path` set yet — but correct to have in place for when real client
+logos are added, since that grid runs up to 28 items below the fold).
+
+**Tests:** `php -l` clean on all touched PHP files.
+`visual-home.spec.js` unaffected (0.00–0.33%, unchanged).
+`/treatments`, `/treatments/cockroach`, `/pest-control` and `/` all
+re-checked for console errors and stray Google-domain requests — zero
+on all four. Company Profile re-checked visually post-change (client
+grid, "Show all" toggle, print styles from Round 6 all still intact) —
+zero console errors. Homepage request count dropped from 24 to 19;
+total transfer size on the homepage itself was essentially unchanged
+(it doesn't load the logo PNG/WebP at all — its own protected hero uses
+different, already-optimized assets), confirming the logo fix's benefit
+shows up on the other five pages' social previews, not on-page weight.
