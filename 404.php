@@ -8,10 +8,21 @@ $metaDescription = '';
 $currentPage = '';
 include __DIR__ . '/app/partials/header.php';
 ?>
+<section class="page-hero">
+  <div class="container narrow-copy">
+    <p class="eyebrow">404</p>
+    <h1>Page not found</h1>
+    <p class="lede">The page you're looking for may have moved. Try one of these instead:</p>
+  </div>
+  <div class="hero__wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,50 C280,110 480,0 760,30 C1040,60 1200,100 1440,40 L1440,90 L0,90 Z" fill="#16A34A" opacity="0.14"></path>
+    </svg>
+  </div>
+</section>
+
 <section class="section not-found">
   <div class="container narrow-copy">
-    <h1>Page not found</h1>
-    <p>The page you're looking for may have moved. Try one of these:</p>
     <ul>
       <li><a href="<?= e(base_url('/')) ?>">Home</a></li>
       <li><a href="<?= e(base_url('pest-control')) ?>">Pest control</a></li>

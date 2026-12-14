@@ -43,7 +43,7 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
     </p>
 
     <h2>Contact</h2>
-    <p>If you have questions about this policy or want your information removed, email us at <a href="mailto:<?= e(setting('email_contact')) ?>"><?= e(setting('email_contact')) ?></a> or call <a href="<?= e(tel_url()) ?>"><?= e(setting('phone_call')) ?></a>.</p>
+    <p>If you have questions about this policy or want your information removed, email us at <a href="mailto:<?= e(setting('email_contact')) ?>"><?= e(setting('email_contact')) ?></a> or call <a href="<?= e(tel_url()) ?>"><?= e(setting('phone_chattogram_2')) ?></a>.</p>
   </div>
 </section>
 

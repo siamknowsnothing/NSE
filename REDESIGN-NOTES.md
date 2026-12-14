@@ -2341,3 +2341,47 @@ zero console errors. Mobile (390px) spot-checked visually. End-to-end
 form test: filled Name/Phone/Message, submitted, redirected to
 `?lead=sent`, confirmed the row landed in the dev `leads` table with
 `type = 'contact'`, then deleted the test row.
+
+## Round 6 — 404 + Privacy (2026-12-15)
+
+**404 page: found and fixed a visual-weight gap.** Functionally this page
+was already correct — real HTTP 404 status (confirmed via Playwright,
+not just a 200 with "not found" text), helpful links out (Home, Pest
+control, Cleaning service, Contact), honest unhyped copy ("The page
+you're looking for may have moved"). But visually it was just plain text
+floating in a sea of white space, unlike every other page on the site,
+which opens with the same sky-background hero (eyebrow, breadcrumb, serif
+H1, green wave divider). It read like an unstyled fallback rather than a
+designed part of the site. Wrapped the heading in the same `.page-hero`
+treatment every inner page uses, with an eyebrow reading "404" — now it's
+consistent with the rest of the site instead of looking like a different
+template entirely. Kept it simple: no breadcrumb (there's no real path to
+show), no invented icon or illustration.
+
+**Privacy: found and fixed a display-formatting bug.** The "Contact"
+section's phone link used `setting('phone_call')`, a raw unformatted
+value (`+8801895669310`) meant for the `tel:` href, as both the link's
+`href` *and* its visible text — so the one phone number on this page
+displayed unformatted digits with no spacing while every other mention of
+the same number sitewide (footer, Contact page, Company Profile) shows it
+as "+880 1895-669310 (Call center)". Kept `tel_url()` (still correctly
+built from `phone_call`) for the href, and swapped the visible text to
+`setting('phone_chattogram_2')`, the same formatted value used elsewhere
+— no new content invented, just reusing the existing admin-managed
+display string instead of the machine-readable one.
+
+Copy itself was already strong and worth leaving alone: specific about
+what's actually collected (names the two real forms, lists the exact
+fields, mentions IP logging for spam prevention), states plainly that
+there's no cookie tracking, and only mentions Google Analytics
+conditionally — `<?php if ($ga4Id): ?>` — so it never claims GA4 is in
+use unless a measurement ID is actually configured. "Privacy Policy" kept
+as Title Case (unlike "Contact Us" on the Contact page) since this is the
+formal name of a legal document, not a generic phrase — a different case
+than the boilerplate heading fixed earlier this round.
+
+**Tests:** `php -l` clean on both files. `visual-home.spec.js` unaffected
+(0.00–0.33%, unchanged). Ad-hoc check across 390–1440px on both
+`/privacy` and the 404 route — zero overflow on either, and the 404 route
+confirmed returning a real HTTP 404 status at every width (not just a
+styled 200 page).
