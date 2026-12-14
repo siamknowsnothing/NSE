@@ -2291,3 +2291,53 @@ console errors. Functional Playwright test: "Show all" click grows the
 visible client-card count past 12 at 1440px. Print-media-emulated
 screenshots reviewed at the hero and at the client-list/office-cards
 section — clean, no interactive elements, full 28-client list present.
+
+## Round 6 — Contact (2026-12-15)
+
+**Found and fixed: generic boilerplate copy, the one page on the site that
+didn't sound like NS Ecological Services.** The hero lede read "Have
+questions or need more information? We're always happy to hear from you.
+Reach out to our team, and we'll be glad to assist you with your
+inquiries." — stock template language with no connection to what the
+company actually does, unlike every other page's specific, plain-spoken
+voice (About's "Dhaka and Chattogram are busy, warm, and always moving,"
+Cleaning's "Dust on the machines. Stains on the carpet."). Rewrote it:
+> "Call, WhatsApp, or send a message below — our Chattogram and Dhaka
+> teams can help with pest control, treatments, or cleaning for your
+> factory, office, or home."
+
+Same issue in the "Send Message" section's intro ("Have a question or
+need assistance? Send us a message using the form below. Our team will
+get back to you as soon as possible.") — rewrote to "Tell us what's going
+on and where you're located, and we'll get back to you with next steps."
+No new claims introduced (no invented response-time SLA, nothing
+unverifiable) — just the padding removed.
+
+**Found and fixed: inconsistent heading case.** "Contact Us" and "Send
+Message" were Title Case; every other H1/H2 on the site is sentence case
+("Pest treatments for factories, offices and homes," "Our cleaning
+services," "Common questions"). Changed to "Contact us" and "Send a
+message" — a small thing, but it's the kind of inconsistency that makes a
+site feel stitched together from different templates rather than one
+voice. ($pageTitle, the browser-tab text, correctly stays Title Case —
+that's the sitewide convention for tab titles specifically, confirmed by
+checking the other pages' $pageTitle values, which are Title Case too
+even where their on-page H1 is sentence case.)
+
+**Checked, left alone:** Dhaka's two phone numbers (`phone_dhaka_1`,
+`phone_dhaka_2`) both render as plain `tel:` links with no WhatsApp
+option, while Chattogram offers one call number and one explicit WhatsApp
+number. This is asymmetric but not necessarily wrong — there's no CMS
+data indicating either Dhaka number supports WhatsApp, and the site's
+WhatsApp links elsewhere consistently use the one Chattogram-based
+WhatsApp number company-wide, so adding a WhatsApp link to a Dhaka number
+on a guess would risk sending someone to a line that doesn't actually
+have WhatsApp. Left as-is; flagging it as a question for the client (does
+either Dhaka number take WhatsApp?) rather than assuming.
+
+**Tests:** `php -l` clean. `visual-home.spec.js` unaffected (unchanged,
+0.00–0.33%). Ad-hoc check at 390–1440px on `/contact` — zero overflow,
+zero console errors. Mobile (390px) spot-checked visually. End-to-end
+form test: filled Name/Phone/Message, submitted, redirected to
+`?lead=sent`, confirmed the row landed in the dev `leads` table with
+`type = 'contact'`, then deleted the test row.

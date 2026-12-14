@@ -18,8 +18,8 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
   <div class="container">
     <?= breadcrumb_trail($crumbs) ?>
     <p class="eyebrow">Contact</p>
-    <h1>Contact Us</h1>
-    <p class="lede">Have questions or need more information? We're always happy to hear from you. Reach out to our team, and we'll be glad to assist you with your inquiries.</p>
+    <h1>Contact us</h1>
+    <p class="lede">Call, WhatsApp, or send a message below — our Chattogram and Dhaka teams can help with pest control, treatments, or cleaning for your factory, office, or home.</p>
   </div>
   <div class="hero__wave-divider" aria-hidden="true">
     <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -58,8 +58,8 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
 
 <section class="section contact-form-section">
   <div class="container narrow-copy">
-    <h2>Send Message</h2>
-    <p>Have a question or need assistance? Send us a message using the form below. Our team will get back to you as soon as possible.</p>
+    <h2>Send a message</h2>
+    <p>Tell us what's going on and where you're located, and we'll get back to you with next steps.</p>
     <?php include __DIR__ . '/app/partials/contact-form.php'; ?>
   </div>
 </section>
