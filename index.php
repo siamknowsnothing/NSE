@@ -162,7 +162,7 @@ include __DIR__ . '/app/partials/header.php';
 
 <?php if ($clients): ?>
 <!-- D. Trusted-by strip -->
-<section class="section trusted-by">
+<section class="section trusted-by section-wave section-wave--to-white">
   <div class="container">
     <p class="eyebrow eyebrow--center">Trusted By</p>
     <h2><?= count($clients) ?>+ garment &amp; textile factories trust us</h2>
@@ -226,30 +226,35 @@ include __DIR__ . '/app/partials/header.php';
         <h2>Inspect, plan, treat, prevent</h2>
       </div>
     </div>
-    <div class="how-we-work__timeline">
-      <div class="how-we-work__step">
-        <span class="how-we-work__num">01</span>
-        <h3>Inspect</h3>
-        <p>We visit your space and check for signs of pests, entry points, and risk areas.</p>
-      </div>
-      <div class="how-we-work__step">
-        <span class="how-we-work__num">02</span>
-        <h3>Plan</h3>
-        <p>We explain what we found and give you a clear plan and price.</p>
-      </div>
-      <div class="how-we-work__step">
-        <span class="how-we-work__num">03</span>
-        <h3>Treat</h3>
-        <p>Our trained team carries out the treatment with safe, targeted methods.</p>
-      </div>
-      <div class="how-we-work__step">
-        <span class="how-we-work__num">04</span>
-        <h3>Prevent</h3>
-        <p>We share simple tips and book a follow-up so the problem does not return.</p>
+    <div class="how-we-work__grid">
+      <figure class="how-we-work__figure">
+        <div data-hairline-mount="skitter"></div>
+        <figcaption>What a pest does when we show up.</figcaption>
+      </figure>
+      <div class="how-we-work__list">
+        <div class="how-we-work__step">
+          <span class="how-we-work__num">01</span>
+          <div><h3>Inspect</h3><p>We visit your space and check for signs of pests, entry points, and risk areas.</p></div>
+        </div>
+        <div class="how-we-work__step">
+          <span class="how-we-work__num">02</span>
+          <div><h3>Plan</h3><p>We explain what we found and give you a clear plan and price.</p></div>
+        </div>
+        <div class="how-we-work__step">
+          <span class="how-we-work__num">03</span>
+          <div><h3>Treat</h3><p>Our trained team carries out the treatment with safe, targeted methods.</p></div>
+        </div>
+        <div class="how-we-work__step">
+          <span class="how-we-work__num">04</span>
+          <div><h3>Prevent</h3><p>We share simple tips and book a follow-up so the problem does not return.</p></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
+<script src="<?= e(base_url('assets/js/vendor/hairline-kernel.js')) ?>"></script>
+<script type="module" src="<?= e(base_url('assets/js/vendor/hairline-mount.js')) ?>"></script>
+<script type="module" src="<?= e(base_url('assets/js/vendor/hairline-skitter.js')) ?>"></script>
 
 <?php if ($gallery && $gallery['extra']):
   $workItems = $gallery['extra'];
@@ -363,7 +368,7 @@ include __DIR__ . '/app/partials/header.php';
 
 <?php if ($homeFaq && $homeFaq['extra']): ?>
 <!-- J. FAQ -->
-<section class="section" id="faq">
+<section class="section faq-section" id="faq">
   <div class="container">
     <p class="eyebrow">FAQ</p>
     <h2><?= e($homeFaq['heading']) ?></h2>
@@ -381,7 +386,7 @@ include __DIR__ . '/app/partials/header.php';
 <?php endif; ?>
 
 <!-- K. Request a Free Site Inspection -->
-<section class="section quote-section" id="inspection">
+<section class="section quote-section section-wave section-wave--to-green" id="inspection">
   <div class="container quote-section__grid">
     <div class="quote-section__copy">
       <p class="eyebrow">Get In Touch</p>

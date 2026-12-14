@@ -9,6 +9,7 @@ uploads/*
 .DS_Store
 .env
 .impeccable/
+.hallmark/
 
 NS-Ecological-rebuild-kit/
 

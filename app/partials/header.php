@@ -38,9 +38,10 @@ $ogImage = $ogImage ?? setting('logo_path');
 <meta name="twitter:image" content="<?= e(base_url($ogImage)) ?>">
 <link rel="icon" type="image/png" sizes="32x32" href="<?= e(base_url(setting('favicon_32_path'))) ?>">
 <link rel="icon" type="image/png" sizes="16x16" href="<?= e(base_url(setting('favicon_16_path'))) ?>">
+<link rel="preload" as="font" type="font/woff2" href="<?= e(base_url('assets/fonts/dm-serif-display-latin-400-normal.woff2')) ?>" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
 <?php if (!empty($extraStylesheets)): foreach ($extraStylesheets as $extraHref): ?>
 <link rel="stylesheet" href="<?= e(base_url($extraHref)) ?>">

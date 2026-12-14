@@ -1783,3 +1783,232 @@ Run with `npx playwright test tests/visual-home.spec.js`.
 - Inner pages (`/about`, `/pest-control`) still render their unchanged
   `.site-header`/`.page-hero` correctly — the `$homeV2` conditional in
   `header.php` doesn't affect them.
+
+## Round 6 — final polish, Home below Services (2026-12-14)
+
+Brief: finish the site to launch quality, page by page, starting with Home's
+sections below Services, without touching the approved/protected hero+services
+(`tests/visual-home.spec.js` must keep passing after every commit). Working
+unattended — every decision below was made and logged, not asked.
+
+### Setup
+- `git tag before-final-polish` and `git tag before-unslop`, both on the
+  round-5 commit, before any edit (brief's safety-tag requirement).
+- Confirmed the dev stack (PHP 8.6 + local MySQL on :3307, already running
+  from an earlier session) and the baseline `visual-home.spec.js` passed
+  clean (0.00–0.38% across all 5 widths) before changing anything.
+
+### Hallmark audit (Home)
+Ran `/hallmark audit index.php` as the brief requires before polishing each
+page. Its render tier needs `puppeteer-core`, which is not installed here and
+would pull down a full Chromium just for this one audit — not worth adding as
+a project dependency, so I skipped it and did the same "look at the
+screenshots before weighing findings" step with Playwright MCP instead
+(full-page + per-section screenshots at 1440px), which the stack already has.
+One thing the full-page screenshot got wrong and is worth recording so it's
+never "fixed" by mistake: a `page.screenshot({fullPage:true})` does not
+really scroll the page, so the site's own `IntersectionObserver` scroll-reveal
+(`.reveal-on-scroll`, opacity:0 until scrolled into view, see `style.css`'s
+motion comment) never fires for most of the page, and the capture shows large
+"ghosted" sections. Confirmed via `document.querySelectorAll('.reveal-on-scroll')`
+that at `scrollY:0` 0/23 are revealed, and after a real scroll all 23 are —
+this is the fullPage screenshot tool's limitation, not a site bug; a real
+visitor scrolling normally sees everything. Per-section viewport screenshots
+were used for the actual audit instead.
+
+The static `sloplint` pass (no render) was also run against `index.php` +
+`style.css`: 134 FAIL / 70 REFLEX / 15 WARN. The great majority are Hallmark's
+generic Floor rules firing against patterns that predate this round and that
+the brief explicitly locks — tracked-capital eyebrows (gate 9, used
+throughout because the *approved* hero/services reference itself uses them),
+literal colours outside `:root` in older parts of `style.css` (gate 48, 83
+hits, e.g. shadow `rgba()` values), and spacing off a strict 4px grid (gate
+24b, 70 hits, spread across treatment cards, the sidebar card, the footer —
+all pre-existing, none of it touched this round). None of that was mass-
+refactored: the brief is explicit that Hallmark here is audit-only and the
+design is locked, and rebuilding 600+ lines of an approved stylesheet to fit
+a generic grid would be exactly the un-asked-for redesign §14/§17 warn
+against. What *was* real and got fixed (below): two WCAG contrast failures,
+and one motion-spec mismatch against the brief's own numbers.
+
+**Read, in the audit's own four-line form:**
+- *What it's for:* turning a factory manager's "I have a pest problem" into a
+  booked free inspection, with Trusted-by/reviews/About building the trust a
+  B2B service sale needs along the way.
+- *What works and stays:* real, un-staged technician photos everywhere (no
+  stock, no AI imagery); the eyebrow + green-rule + serif-H2 language already
+  established by the approved hero; a complete, logically-ordered section set
+  (trust → why us → process → proof → testimonials → about → faq → convert).
+- *What read as generic:* (1) the hero/services below used DM Serif Display
+  but every section below it was still on the old `Lora` stack — the page
+  visibly changed voice at the fold; (2) Trusted-by and Why Choose Us were
+  both the exact same mint tint back to back, and How We Work through FAQ
+  were five white sections in a row — no rhythm; (3) "How We Work" was a
+  textbook four-equal-bordered-card-with-a-numbered-circle grid, the single
+  most-flagged generic AI pattern in both the Hallmark audit and this
+  project's own CLAUDE.md; (4) card/gallery hover zoom was `scale(1.06)`
+  everywhere in `style.css`, while the brief (§4) and the approved reference
+  (`home-v2.css`) both specify `1.04`; (5) `.btn--primary` and no other
+  button on the page used `--green` (#16A34A) at rest, ~3.3:1 with white —
+  under AA's 4.5:1 for the button label's size.
+- *What was broken:* nothing functional — forms, links, nav, accordion all
+  worked; the issues above are visual/consistency, not defects.
+
+### Decisions made (logged, not asked)
+
+1. **Typography: DM Serif Display sitewide, self-hosted.** Replaced the
+   global `--font-heading: 'Lora'` with the same `DM Serif Display` the
+   approved hero already uses, self-hosted from the woff2 files round 5
+   already added at `assets/fonts/` (no new asset). `h1`/`h2` now carry it at
+   weight 400 (DM Serif Display has no 600 cut — the old rule asked for one
+   and the browser was faking bold; the approved hero itself uses weight 400,
+   confirmed by reading `home-v2.css`). `h3`/`h4` stay on the Inter/body face
+   at 700 (matches the hero's own `.card h3`, which is Inter, not serif — the
+   serif is a one-or-two-per-section display face, not a sub-heading face).
+   Also self-hosted Inter (same files round 5 added) and dropped it from the
+   Google Fonts link, keeping only Hind Siliguri there for Bangla (no local
+   file for it); added a `<link rel=preload as=font>` for the DM Serif
+   Display woff2 (brief §10: preload the heading font). This is a sitewide
+   change — every page now matches the hero's voice, not just Home — and
+   `tests/visual-home.spec.js` still passes (0.19–0.33%, all under the 3%
+   ceiling) because the protected `.nsv2` scope uses its own distinctly-named
+   `NSV2 DM Serif Display`/`NSV2 Inter` faces, untouched.
+2. **Background rhythm.** Changed Why Choose Us from mint to white (it sat
+   directly under the already-mint Trusted-by strip), gave How We Work a sky
+   tint, Testimonials a mint tint, and FAQ a sky tint; changed the
+   Quote/Inspection section (shared across every page via the `.quote-section`
+   class) from sky to mint so it doesn't repeat FAQ's sky right above it. Full
+   order is now mint → white → sky → white → mint → white → sky → mint →
+   green → navy: no two tints touch, matching the brief's "alternating
+   sky/mint/white/navy" instruction.
+3. **Two wave transitions, not one per section boundary** (brief: "a few...
+   not between every section"): Trusted-by → Why Choose Us (mint curving into
+   white, the first real transition a visitor reaches) and
+   Quote/Inspection → the final green CTA (mint curving into green, right
+   before the page's last ask) — both via a new reusable `.section-wave`
+   utility (a CSS `background-image` data-URI, same curve technique the
+   footer's own wave already used, generalised instead of copy-pasted).
+4. **How We Work: dropped the four-card grid for a figure + a plain list.**
+   This was the clearest "generic AI pattern" in the audit (and the exact
+   thing CLAUDE.md §3 warns against), so instead of just re-skinning four
+   boxes it became a two-column section: a Hairline figure on the left, the
+   four steps as a numbered list (a circle + heading + line, divided by
+   hairline rules, no card borders) on the right. One visual idea instead of
+   four identical ones.
+5. **The Hairline figure lives here, not on Company Profile** — the brief
+   left the choice open. Reasoning: How We Work was the page's single
+   weakest, most-templated section (decision 4), and the figure is what
+   replaces its generic card grid with something nobody else has; Company
+   Profile's own sections (stats, proprietor message, vision, licence) don't
+   have an equivalent generic-pattern problem to solve, so a figure there
+   would be decoration without a job.
+6. **Button contrast: `.btn--primary` now rests on `--green-dark`, not
+   `--green`.** `--green` (#16A34A) with white text is ~3.3:1 — the
+   stylesheet's own existing comment on `--green-text` already flags this
+   exact ratio as failing AA for small text, and the button label (15px
+   bold) doesn't clear WCAG's "large text" exception either. `--green-dark`
+   (#15803D) is the already-documented ~4.9:1 pair, previously used only on
+   hover; it's now the resting colour, with a new, darker `#0F5C2B` for
+   hover so the state still reads as a change. Brief §7 requires 4.5:1.
+   (Checked `.final-cta`'s own `--green` background separately: its only text
+   at that size is the H2, which is large enough — ~30–48px — to clear AA's
+   3:1 large-text threshold at the section's actual 3.3:1, so no change was
+   needed there.)
+7. **Card/gallery hover zoom: `scale(1.06)` → `scale(1.04)` everywhere.**
+   Four selectors in `style.css` (service cards, treatment cards, the work
+   gallery) were at 1.06; the brief (§4) and the approved `home-v2.css`
+   reference both specify 1.04. Normalised all four to match.
+8. Added `text-wrap: balance` to `h1`/`h2` and `font-variant-numeric:
+   tabular-nums` to the two numeric-stat selectors (`.counters__grid`,
+   `.profile-stat`) — both cheap, safe Hallmark Finish-tier fixes with no
+   layout risk, picked up for later pages (Company Profile) as well as Home.
+9. The Hairline figure (`skitter`) is read-only aria-hidden decoration, not
+   load-bearing content, so its container has a fixed `aspect-ratio` from
+   `.how-we-work__figure [data-hairline-mount]` and the figcaption below it
+   already says in plain text what the figure shows — nothing is lost if a
+   script is blocked, only the motion.
+
+### Hairline figure: "skitter"
+Built via `/hairline-adopt` → `/hairline-create`, adopting the site's own
+existing pest-control service-card bug icon (`index.php`'s inline SVG,
+`ellipse`+`circle`+6 leg lines+2 antennae) rather than drawing a generic
+figure from nothing, so the figure is literally the brand's own mark, alive.
+
+- **Metaphor:** a six-legged insect at rest on bare ground. Bring the pointer
+  close and it startles — dashing away tail-first on a quick tripod gait,
+  antennae pulled back — then holds a tense pose until the pointer backs off.
+  Sits beside "How We Work" captioned "What a pest does when we show up."
+- **Built on:** the package's rules 1 (hit-test against the rest pose, not
+  the moving one — distance is checked from the insect's fixed origin, never
+  its current, dashed-to position), 3 (reach — the flee distance and gait
+  spread are both clamped, verified via `look.mjs --edge` at the dash's and
+  the gait's extremes: nothing leaves the 400×320 frame), 5 (rest is a
+  composed splay, not flat), 7 (the frame loop sleeps once the tween lands —
+  no ambient/idle animation), 8 (two clocks: the flee is one discrete tween,
+  230ms — quicker than the package's 700ms default, a deliberate choice so a
+  startle reads as a flinch, not a lift — and everything else, the gait, the
+  dash distance, the antennae, is read off that one tween's value, so nothing
+  else needs a clock of its own), 9 (rounded-capsule body + true-circle head
+  via `rings`/`circ`+`prism`, one crease each, no flat boxes).
+- **Verified with `look.mjs`** (using the project's own `playwright-core`,
+  already a transitive devDependency via `@playwright/test` — no new
+  package installed): read-out correct at rest/answer/small/dark/light/low/
+  high, no console errors, nothing leaves the frame at the dash or gait
+  extremes. One accepted WARN: the rest pose fills ~18–23% of the 400×320
+  frame against the package's six figures' ~36% average — stated reason, not
+  fixed: this sits inline beside body text in a process section, not as a
+  full-bleed graphic, so staying modest keeps it a supporting detail rather
+  than something competing with the section's own content.
+- **Shipped with no build step**, as the brief asks: `assets/js/vendor/
+  hairline-kernel.js` (the package's engine, copied verbatim, never edited,
+  loaded as a plain classic `<script>`) + `hairline-mount.js` (a new, minimal
+  production mount — *not* the package's own dev-bench, which has a slider/
+  theme switch/play button for previewing a figure during authoring; this is
+  a ~20-line `type="module"` script that finds `[data-hairline-mount]`,
+  calls `HL.inject`, and mounts the one figure, nothing else) +
+  `hairline-skitter.js` (the figure itself, unedited from what `look.mjs`
+  verified). Colours come from CSS custom properties the kernel already
+  reads (`--hl-edge`/`--hl-hi`/`--hl-lo`/`--hl-plate`), overridden in
+  `style.css` to the brand's navy/green/sky — no fork of the kernel's own
+  styles needed. `prefers-reduced-motion` is handled inside the kernel
+  itself (confirmed by reading it: tweens land instantly, no figure-side code
+  needed) — satisfies "static figure with reduced motion" with nothing extra.
+
+### Tests run this round
+- `tests/visual-home.spec.js`: 5/5 passing both before any change and after
+  every commit (0.19–0.33% at the three desktop widths, 0.11% at 1024px,
+  0.00% at 390px — all well under the 3% ceiling).
+- `php -l` on every `.php` file touched, plus a full sweep of every top-level
+  page and `app/partials/*.php` — clean.
+- A throwaway Playwright check (not committed) across 390/768/1024/1210/1440:
+  zero horizontal overflow, zero console/page errors, on Home.
+- The same, spot-checked on `/about`, `/company-profile`, `/contact`,
+  `/treatments`, `/cleaning-service` (pages this round didn't touch, to catch
+  any regression from the sitewide font/colour change) — clean.
+- Home's quote form: filled and submitted via Playwright, redirected to
+  `?lead=sent`, confirmed the row landed in the dev `leads` table (`SELECT
+  ... ORDER BY id DESC LIMIT 1`), then deleted that one test row.
+- Hairline figure: hovered via a synthetic `pointermove` near the insect's
+  rest spot, confirmed it visibly dashes and the read-out changes
+  rest → fled; confirmed via `document.querySelectorAll('.reveal-on-scroll')`
+  that scroll-reveal still reaches 23/23 after a real scroll.
+- Not run: Lighthouse (no Lighthouse/DevTools MCP tool available in this
+  environment, consistent with earlier rounds' notes) — noted as a site-wide
+  check for the end of the whole polish pass, per the brief's own ordering.
+
+### Commit
+One milestone, one commit: "Home below Services — final polish round 1"
+(typography, background rhythm, wave transitions, How We Work rebuild +
+Hairline figure, two WCAG/motion-spec fixes), on `redesign-v2`, after the
+tests above all passed.
+
+### Still open for Home (next round, before moving to Pest Control)
+- `/unslop` pass (brief requires it after each page's polish, against the
+  `before-unslop` tag) — not run yet this round.
+- Copy was read closely but not rewritten: it was already concise, factual
+  and on-brand (About teaser, testimonial quotes, FAQ) — logged as "audited,
+  no change needed" rather than changed for the sake of it.
+- Accessibility: skip link, focus rings, 44px targets and alt text were all
+  already in place sitewide from earlier rounds and re-checked, not rebuilt.
+- SEO/schema/performance/Lighthouse are explicitly site-wide, end-of-project
+  checks per the brief's own ordering — not run per-page.
