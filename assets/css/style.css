@@ -650,10 +650,8 @@ html.js .floating-actions.is-visible { opacity: 1; transform: translateY(0); poi
 .client-card--featured::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,44,76,.85), rgba(8,44,76,0) 70%); z-index: 0; }
 .client-card--featured span { font-weight: 800; }
 .client-card--featured small { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.9); color: var(--navy); border-radius: 12px; padding: 3px 10px; font-size: .68rem; font-weight: 700; }
-@media (max-width: 760px) {
-  .client-card--extra { display: none; }
-  .clients-grid.show-all .client-card--extra { display: flex; }
-}
+.client-card--extra { display: none; }
+.clients-grid.show-all .client-card--extra { display: flex; }
 .clients-grid.filtering .client-card { display: none; }
 .clients-grid.filtering .client-card--match { display: flex; }
 .clients-show-all { text-align: center; margin-top: 16px; }
@@ -673,6 +671,13 @@ html.js .floating-actions.is-visible { opacity: 1; transform: translateY(0); poi
 /* ===== print (Company Profile) ===== */
 @media print {
   .site-header, .mobile-contact-bar, .floating-actions, .site-footer, video, .hero__wave-divider, .site-footer__wave { display: none !important; }
+  /* nothing printable is interactive: a quote form, a search box and a
+     "show all" toggle are useless on paper, so they're dropped rather than
+     printed as empty boxes — the office address/phone cards that follow the
+     quote section stay, since those are genuinely useful on a printed copy */
+  .hero__actions, .page-hero__actions, .quote-section, form, .btn, .clients-controls, .clients-show-all { display: none !important; }
+  /* the full client list prints even if "Show all" was never clicked on screen */
+  .client-card--extra { display: flex !important; }
   main { padding-bottom: 0 !important; }
   body { background: #fff; }
   a[href]::after { content: none; }

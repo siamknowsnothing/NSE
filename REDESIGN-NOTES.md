@@ -2236,3 +2236,58 @@ this file rather than silently rewritten.
 Ad-hoc check at 390–1440px on `/about` — zero overflow, zero console
 errors. Mobile (390px) spot-checked visually — breadcrumb, eyebrow,
 heading and body text all render cleanly, no overflow.
+
+## Round 6 — Company Profile + print styles (2026-12-15)
+
+Easily the most content-rich page on the site, and already strong: a real
+team photo, a real signed proprietor message (initials avatar since no
+proprietor photo exists yet — matches the known gap list), CMS-driven
+stats (`count($clients)`, `count($treatments)`, `count($cleaningSubs)` —
+not hardcoded hype numbers), real licence details (Trade Licence TRAD/
+DNCC/001732/2026), a "How We Work" section already using a quiet
+thin-divider list rather than a boxed card grid, and — notably — 28 real,
+named client companies shown as text (not logos), which sidesteps the
+"client logos + permission" gap this project's notes already flag as
+unresolved, while still giving genuine social proof.
+
+**Found and fixed: the "Show all 28" button was a no-op above 760px wide.**
+`.client-card--extra { display: none }` (the rule that hides clients past
+the first 12 until "Show all" is clicked) was wrapped in `@media
+(max-width: 760px)` — so above that width every one of the 28 cards
+rendered immediately, and the visible, clickable "Show all 28" button did
+nothing when clicked, because there was nothing left to reveal. Confirmed
+with a Playwright test: clicking it with the DOM mocked to only 12 cards
+present actually changed nothing on desktop before the fix. Removed the
+media-query wrapper so the collapse (and the button's job) is consistent
+at every width — also means the page doesn't dump all 28 cards into the
+first paint on desktop, a smaller, friendlier initial scroll. Verified
+with a functional Playwright test (click the button, assert the visible
+card count grows past 12) in addition to the visual check.
+
+**Found and fixed: the print stylesheet left a fully interactive, empty
+quote form on the printed page.** Checked `@media print` (relevant since
+this page is explicitly meant to be downloaded/printed — it's literally
+the "Download company profile (PDF)" page) by rendering with Playwright's
+print media emulation. The existing print rules correctly hid the header,
+footer, floating WhatsApp/call buttons and wave dividers, but the Name/
+Phone/Service/date/time quote form, the "Book now" / "Get a free quote" /
+"Download" / "View online" buttons, and the client search box all still
+printed as empty, non-functional boxes — wasted space and ink on a
+document meant to represent the company professionally. Added to the
+existing print block (sitewide, so this also cleans up print output on
+every other page that has a quote form or a button): `.hero__actions,
+.page-hero__actions, .quote-section, form, .btn, .clients-controls,
+.clients-show-all { display: none !important; }`. Also added
+`.client-card--extra { display: flex !important; }` for print specifically,
+so the full 28-client list prints even if "Show all" was never clicked on
+screen — a printed company profile should show every client, not just the
+first 12. Verified via print-emulated screenshots: the hero, trust badges,
+stats, team photo, proprietor quote, all 28 clients, and the office
+address/phone cards all print cleanly with no empty interactive controls.
+
+**Tests:** `visual-home.spec.js` unaffected (unchanged, 0.00–0.33%).
+Ad-hoc check at 390–1440px on `/company-profile` — zero overflow, zero
+console errors. Functional Playwright test: "Show all" click grows the
+visible client-card count past 12 at 1440px. Print-media-emulated
+screenshots reviewed at the hero and at the client-list/office-cards
+section — clean, no interactive elements, full 28-client list present.
