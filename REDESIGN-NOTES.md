@@ -2631,3 +2631,112 @@ total transfer size on the homepage itself was essentially unchanged
 (it doesn't load the logo PNG/WebP at all — its own protected hero uses
 different, already-optimized assets), confirming the logo fix's benefit
 shows up on the other five pages' social previews, not on-page weight.
+
+## Round 7 — Final summary & handoff (2026-12-15)
+
+All ten items from the "final polish" brief's own numbered page order
+are complete: Home, Pest control, Treatments index, all 13 treatment
+detail pages, Cleaning service, About, Company Profile, Contact,
+404 + Privacy, and Admin (colours/fonts/logo, its stated scope). The
+deferred site-wide checks — SEO, schema, performance/Core Web Vitals,
+and a final design sweep — are also done (Rounds 6 and 7 above). The
+protected `tests/visual-home.spec.js` test passed after every single
+commit this session with no exceptions (0.00–0.33% diff throughout,
+well under the 3% budget), and nothing in `.nsv2`/`home-v2.css` was
+touched at any point.
+
+**Final design sweep:** rather than re-running a full audit identical to
+each page's own Round 6 pass, did a final visual read of the homepage
+and About page against the standard "does this look AI-generated"
+checklist (gradients, generic card grids, stock-feeling imagery,
+decorative-only motion, templated copy). Found nothing to flag — real
+photography throughout, a restrained navy/green/mint palette used with
+intent, DM Serif Display headings paired with Inter body text, specific
+non-generic copy (confirmed repeatedly across Round 6), and the one
+genuinely memorable animated moment (the Hairline "skitter" pest figure
+in How We Work) sitting alongside otherwise-quiet motion. The site
+reads as built for this specific client, not a reskinned template.
+
+**Screenshots:** full-page captures of all 10 pages at 390px and 1440px
+are in `redesign-v2-screenshots/polish/`, taken after every fix in this
+session landed. (Two capture issues were hit and fixed along the way,
+both artifacts of the capture script, not real bugs — confirmed against
+the live, manually-scrolled page: a fixed-position mobile Call/WhatsApp
+bar tiling into a ghost duplicate during `fullPage` capture, and
+scroll-triggered `.reveal-on-scroll` sections staying at their
+pre-animation opacity because the script never scrolled past them. Both
+are now forced into their resting/revealed state before capture.)
+
+### Consolidated — content still needed from the client
+
+Carried forward from earlier rounds (still open, nothing resolved this
+session):
+- Landscape/work video beyond the one hero clip already live
+- Proprietor photo and personal message for the About/profile pages
+- Licence scans (currently text-only licence numbers)
+- Client-logo permission, so real logos can replace the plain-text
+  client list on Company Profile
+- The two "Our Work" photos with readable factory signage — need a
+  permission check before they're used more prominently
+- Real cleaning-job photos (the Cleaning Service hero currently uses a
+  photo that reads a little stock-like — flagged in Round 6, left as-is
+  since there's no real alternative yet)
+- Year founded, team size
+- Office hours (`office_hours_text` setting exists in the CMS, empty)
+
+New from this session's rounds:
+- **A real bed-bug close-up photo.** The current `bed-bug-card.webp` is
+  actually a bedsheet photo, not the pest — the badge icon is hidden on
+  both the treatments index and detail page until a real one exists
+  (Round 6).
+- **One of the two About-page reviews needs a look.** Two different
+  attributed reviewers (Faruk, Managing Director and an unnamed
+  Operations Manager, both Agrabad) share an identical opening sentence.
+  Could be genuine coincidence or leftover placeholder text — not
+  changed, since testimonial content is never edited without the
+  client's say-so (Round 6).
+- **Whether either Dhaka phone number takes WhatsApp.** Chattogram's
+  primary number is explicitly labelled "(Chat / WhatsApp)" in the CMS;
+  neither Dhaka number is, so the Contact page only offers `tel:` links
+  for Dhaka. If one does support WhatsApp, say which, and add the
+  button to match Chattogram (Round 6).
+- **A price range, if the client wants one shown.** No `priceRange` field
+  exists anywhere in the CMS or the schema — correctly absent rather
+  than guessed, per the no-invented-numbers rule, but worth asking
+  whether a rough range is something the client is comfortable showing
+  once pricing is public knowledge (Round 7).
+
+### Recommended next steps (not content-blocked, technical)
+
+- **Responsive images (`srcset`).** Every image on the site serves one
+  fixed resolution to every device; a 390px phone downloads the same
+  file as a 1440px desktop. Real fix needs a multi-size image pipeline
+  (2–3 variants per image, template changes, and ideally the CMS upload
+  flow generating variants automatically for future uploads) — a
+  genuine engineering project, flagged in Round 7, not attempted this
+  session.
+- **`openingHours` in the JSON-LD schema**, once `office_hours_text` has
+  a real value — the schema function doesn't reference it at all right
+  now since there's nothing to put there yet (Round 7).
+- **`assets/img/logo-icon.png`** (582KB) is sitting in the repo
+  completely unreferenced by any code path or CMS setting — safe to
+  delete whenever convenient, just never touched this session since
+  deleting wasn't asked for (Round 7).
+- The full admin CRUD forms (treatments/services/clients/reviews
+  add-edit-delete) still haven't been clicked through end-to-end — this
+  was already flagged in HANDOFF.md before this session and remains
+  open; this session's Admin round only covered the brief's stated
+  scope (colours/fonts/logo) plus what was directly testable without
+  login credentials.
+- Lighthouse/PageSpeed Insights proper audits still aren't possible in
+  this sandbox (no Chrome DevTools MCP tool) — worth running once after
+  deployment, since real TTFB/CDN behavior will differ from local PHP.
+
+### Commits this session (`redesign-v2`, chronological)
+
+404 + Privacy hero/phone-format fixes → Admin fonts/favicon →
+SEO title/meta fixes → Performance (self-hosted Hind Siliguri, shrunk
+OG image) → handoff screenshots. Every commit left `visual-home.spec.js`
+passing and was preceded by `php -l` on every touched file. Nothing was
+pushed, merged, or touched on `main` — everything is on `redesign-v2`,
+exactly as instructed.
