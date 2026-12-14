@@ -2191,3 +2191,48 @@ a blank or generic choice, matching the company's stated B2B focus.
 **Tests:** `php -l` clean. `visual-home.spec.js` unaffected (unchanged,
 0.00–0.33%). Ad-hoc check at 390–1440px on `/cleaning-service` — zero
 overflow, zero console errors.
+
+## Round 6 — About (2026-12-15)
+
+This page's copy (the intro, vision, team, and promise sections) is the
+best writing on the site — specific, warm, storytelling, genuinely
+on-brand ("Dhaka and Chattogram are busy, warm, and always moving... A
+business sprays once, the pests come back, and the cycle repeats.") — and
+its two hero/team photos are real NS Ecological Services staff and
+equipment, not stock. No copy rewrite needed here; this page was already
+doing exactly what CLAUDE.md §3 asks for.
+
+**Found and fixed: the "Our promise" section repeated the quote-section's
+own sentences verbatim.** The `callback` CMS section (the inline quote
+block, heading "A clear quote before we start") reads: "We give you a
+clear quote before we start. We show up on time. And if the problem comes
+back, so do we." Directly below it, the `promise` section's body contained
+the identical two sentences word-for-word, embedded in a longer paragraph
+— a visitor would read the same claim twice in a row. Edited the
+`promise` body (in both `database/seed.sql` and the live dev DB, a content
+update, no schema change) to drop the literal repeat while keeping its own
+distinct content (the "safe for people, pets, and the environment" detail,
+the transition into the reviews section below):
+> "You should not have to chase us, or wonder if the job was done right.
+> We use products that are safe for people, pets, and the environment,
+> and we follow up to make sure the problem is actually gone. Don't just
+> take our word for it — here is what our clients say about NS Ecological
+> Services."
+
+**Flagged, not changed: two reviews open with the identical sentence.**
+"Faruk, Managing Director, Agrabad" and an unnamed "Operations Manager,
+Agrabad" both begin "NS Ecological Services has looked after our office
+for over a year..." word-for-word, then diverge. This may be two real
+clients who happen to have described the same length of service the same
+way, or it may be seed/placeholder content that was never replaced with a
+second real quote — there's no way to tell from the data alone, and
+CLAUDE.md §3 is explicit that testimonials are never fabricated or edited
+on judgement. Left both reviews exactly as the CMS has them; flagging this
+for the client to confirm both are genuine, distinct client quotes (and
+swap one if not) — added to the "content to verify" list at the end of
+this file rather than silently rewritten.
+
+**Tests:** `visual-home.spec.js` unaffected (unchanged, 0.00–0.33%).
+Ad-hoc check at 390–1440px on `/about` — zero overflow, zero console
+errors. Mobile (390px) spot-checked visually — breadcrumb, eyebrow,
+heading and body text all render cleanly, no overflow.

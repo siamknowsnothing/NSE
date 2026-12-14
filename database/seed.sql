@@ -121,7 +121,7 @@ INSERT INTO pages (page, section_key, heading, subheading, body, image_path, ext
  'assets/img/work/team-group-lg.webp', NULL, 4, 1),
 
 ('about','promise','Our promise', NULL,
- 'You should not have to chase us, or wonder if the job was done right. We give you a clear quote before we start. We use products that are safe for people, pets, and the environment. We show up on time. And if the problem comes back, so do we. Don''t just take our word for it — here is what our clients say about NS Ecological Services.',
+ 'You should not have to chase us, or wonder if the job was done right. We use products that are safe for people, pets, and the environment, and we follow up to make sure the problem is actually gone. Don''t just take our word for it — here is what our clients say about NS Ecological Services.',
  NULL, NULL, 5, 1);
 
 -- ============== COMPANY PROFILE PAGE SECTIONS ==============
