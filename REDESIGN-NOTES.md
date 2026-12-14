@@ -2132,3 +2132,34 @@ overflow, zero console errors. `php -l` clean on both changed files.
 
 **Commit:** one milestone — "Treatments: fix bed-bug's non-representative
 badge icon, centre a lone trailing grid card."
+
+## Round 6 — Treatment detail template, all 13 pages (2026-12-14)
+
+Audited `treatment.php` (already touched once this round for the bed-bug
+badge fix above) as its own page in the brief's sequence, since it's one
+shared template for all 13 treatment pages.
+
+**Outcome: already strong, no further changes.** Checked `/treatments/
+cockroach` and `/treatments/spider-scorpion` closely (desktop + 390px
+mobile) and found the template already doing the specific things the brief
+asks for:
+- **Bangla labels are already there** next to the English H1 (e.g.
+  "Cockroach treatment তেলাপোকা," "Spider & scorpion control মাকড়সা /
+  বিচ্ছু") and render cleanly on mobile at 390px with no overflow or
+  clipping, including the longer two-word Bangla labels.
+- **Content is specific per pest**, not a reused template paragraph —
+  "What to look for," "Why it matters," "How we treat it," and "Safe for
+  your space" each name the actual species/behaviour (e.g. cockroach:
+  "German, American, Oriental and brown-banded... droppings that look like
+  coffee grounds"), with a per-treatment FAQ accordion.
+- **Per-treatment WhatsApp prefill** resolves correctly for all 13 (checked
+  via a direct read of `get_treatments()`): short, plain-language, e.g.
+  "cockroach treatment," "fumigation for my warehouse" — no generic
+  one-size text.
+- The sidebar's "All treatments" list highlights the current page, a small
+  but real wayfinding detail already in place.
+
+**Tests:** batch Playwright check across all 13 treatment slugs at
+390/1024/1440px (39 checks) — every page returns 200, zero horizontal
+overflow, zero console errors. No commit needed beyond the badge fix
+already made and committed above.
