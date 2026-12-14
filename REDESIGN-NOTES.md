@@ -2002,9 +2002,23 @@ One milestone, one commit: "Home below Services — final polish round 1"
 Hairline figure, two WCAG/motion-spec fixes), on `redesign-v2`, after the
 tests above all passed.
 
+### `/unslop` pass (against `before-unslop`)
+Ran it against this round's own changes only (How We Work, the new wave
+utility) — unslop's own "polish mode" branch applies here, not a full
+redirection: this isn't a vibecoded screen, it's a site that already went
+through five rounds of directed design work, and the brief is explicit that
+the approved direction is locked. Its "no uppercase tracked labels" and
+"sentence case everywhere" rules were *not* applied — they'd mean undoing
+the approved hero's own eyebrow treatment, which the brief protects. What
+genuinely applied: three off-the-4px-grid spacing values I'd just introduced
+(`.how-we-work__figure` padding 10px→12px, `.how-we-work__step` gap/padding
+18px→16px, `.how-we-work__num` 34px→32px, the wave's height 42px→40px) —
+fixed. Everything else audited clean: one accent (green) used sparingly, no
+glows/gradients/emoji, motion already restrained, copy already short and
+unhyped. No direction change, so no five-line write-up or wait was needed.
+`visual-home.spec.js` re-run clean after (0.00–0.33%, unchanged).
+
 ### Still open for Home (next round, before moving to Pest Control)
-- `/unslop` pass (brief requires it after each page's polish, against the
-  `before-unslop` tag) — not run yet this round.
 - Copy was read closely but not rewritten: it was already concise, factual
   and on-brand (About teaser, testimonial quotes, FAQ) — logged as "audited,
   no change needed" rather than changed for the sake of it.
