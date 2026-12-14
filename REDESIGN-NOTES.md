@@ -2385,3 +2385,84 @@ than the boilerplate heading fixed earlier this round.
 `/privacy` and the 404 route — zero overflow on either, and the 404 route
 confirmed returning a real HTTP 404 status at every width (not just a
 styled 200 page).
+
+## Round 6 — Admin (colours/fonts/logo only) + sitewide favicon (2026-12-15)
+
+Brief explicitly scopes Admin to colours/fonts/logo, not a functional
+redesign. No login credentials were available (the install was already
+run and an account exists — `siam` — in an earlier session, password
+unknown), so this was a static review of `admin/admin.css`,
+`app/partials/admin-header.php` and `admin/login.php` (the one admin
+screen reachable without auth), not a click-through of the dashboard.
+
+**Colours:** already on-brand. `admin.css`'s own token set
+(`--nse-navy #082C4C`, `--nse-green #15803D`, `--nse-leaf #16A34A`)
+matches the main site's `--navy`/`--green-dark`/`--green` exactly — a
+deliberate scoped copy, the same isolation pattern as `.nsv2` for the
+homepage hero. No changes needed.
+
+**Logo:** already correct — both the sidebar brand mark and the login
+card reuse the real `assets/img/logo-icon.webp`, not a placeholder or a
+different icon. No changes needed.
+
+**Fonts — found and fixed two real issues:**
+1. The admin panel (both the dashboard shell and the login page) loaded
+   Inter from Google Fonts over a CDN link, while the public site has
+   self-hosted Inter woff2 files sitting right there in `assets/fonts/`.
+   Removed the `<link rel="preconnect">`/Google Fonts `<link>` tags from
+   both `app/partials/admin-header.php` and `admin/login.php`, and added
+   `@font-face` rules to `admin.css` pointing at the same self-hosted
+   files — one less external dependency, consistent with the "no
+   unnecessary CDN dependencies" standard already followed sitewide.
+2. `.admin-sidebar__brand` was set to `font-weight: 800`, a weight with
+   no matching file among the four self-hosted Inter cuts (400/500/600/700)
+   — the browser would have faked a bolder weight by synthetically
+   stretching 700, which looks slightly off. Changed to `700`, which both
+   has a real file and already reads plenty bold at that size.
+
+**Also found and fixed while reviewing the login page (not colours/
+fonts/logo, but directly on-screen on the one page actually tested):**
+- A sitewide gap: no `<link rel="icon">` anywhere on the site at all —
+  every page's `/favicon.ico` request was a silent 404 (confirmed via
+  the browser console). Turned out this was a regression, not a gap from
+  day one: the pre-redesign baseline (`git show 5f4d84a` — tagged
+  "Baseline: ... before Blue & Green v2 redesign") already had working
+  `<link rel="icon">` tags reading `setting('favicon_32_path')` /
+  `favicon_16_path` from the CMS, pointing at
+  `assets/img/favicon-32.png` / `favicon-16.png` — real files, already
+  committed, already wired into `admin/settings.php` as an uploadable
+  field. Those two `<link>` tags were simply dropped when `header.php`'s
+  `<head>` was rewritten earlier in this redesign (for the SEO/meta
+  work). Restored them exactly as they were — `setting('favicon_32_path')`
+  / `setting('favicon_16_path')`, not a hardcoded path, so the icon
+  stays admin-editable like it originally was. Regenerated the PNG
+  pixels in place (same source, `logo-icon.webp`, no new artwork) since
+  the originals were small/slightly soft. Added two things the baseline
+  never had: a `favicon.ico` (`sizes="any"`, the modern multi-size
+  fallback most browsers check first) and an `apple-touch-icon.png` for
+  iOS home-screen bookmarks — both static files, not CMS fields, same
+  as how the admin panel's own icon isn't CMS-driven either. Wired the
+  full set into `app/partials/header.php` (every public page) and into
+  `admin-header.php` + `login.php` (admin, static `.ico` only). Verified
+  all files resolve with HTTP 200 and the homepage/login console is
+  clean.
+- The password field on the login form had no `autocomplete` attribute
+  (Chrome DevTools flagged this directly in the console as a real,
+  specific warning, not a guess) — added `autocomplete="current-password"`
+  to the password input and `autocomplete="username"` to the username
+  input, so password managers work correctly.
+
+**Not done — out of scope per the brief:** no change to the admin's
+layout, CRUD forms, dashboard content or functionality. The full
+CRUD-form click-through HANDOFF.md already flagged as "not yet checked"
+remains a separate, future task — this round only reviewed what the
+brief scoped (colours/fonts/logo) plus the favicon/autocomplete items
+surfaced directly by testing the one reachable screen.
+
+**Tests:** `php -l` clean on all touched PHP files. `visual-home.spec.js`
+unaffected (0.00–0.33%, unchanged — confirms the shared `<head>` edit in
+`header.php` didn't touch the protected hero/services markup or styles).
+Verified via Playwright: zero console errors on both `/admin/login.php`
+and the homepage after the change (previously 1 error — the favicon
+404 — plus 1 verbose autocomplete warning on login); all four new
+favicon/touch-icon files and the self-hosted font file return HTTP 200.

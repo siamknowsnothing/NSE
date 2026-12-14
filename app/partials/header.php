@@ -16,6 +16,10 @@ $currentPage = $currentPage ?? '';
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="<?= e(base_url('assets/favicon.ico')) ?>" sizes="any">
+<link rel="icon" href="<?= e(base_url(setting('favicon_32_path'))) ?>" type="image/png" sizes="32x32">
+<link rel="icon" href="<?= e(base_url(setting('favicon_16_path'))) ?>" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="<?= e(base_url('assets/img/apple-touch-icon.png')) ?>">
 <title><?= e($pageTitle ?? setting('site_title')) ?></title>
 <meta name="description" content="<?= e($metaDescription ?? '') ?>">
 <?php if (!empty($metaRobots)): ?><meta name="robots" content="<?= e($metaRobots) ?>"><?php endif; ?>

@@ -1,3 +1,7 @@
+@font-face { font-family: 'Inter'; src: url('../assets/fonts/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('../assets/fonts/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('../assets/fonts/inter-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('../assets/fonts/inter-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 :root {
   --nse-navy: #082C4C;
   --nse-green: #15803D;
@@ -12,7 +16,7 @@ body.admin-body { margin: 0; font-family: 'Inter', system-ui, sans-serif; backgr
 
 .admin-shell { display: flex; min-height: 100vh; }
 .admin-sidebar { width: 220px; background: var(--nse-navy); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
-.admin-sidebar__brand { font-weight: 800; font-size: 1.1rem; padding: 20px 20px 10px; display: flex; align-items: center; gap: 8px; }
+.admin-sidebar__brand { font-weight: 700; font-size: 1.1rem; padding: 20px 20px 10px; display: flex; align-items: center; gap: 8px; }
 .admin-sidebar__brand img { border-radius: 5px; }
 .admin-sidebar nav { display: flex; flex-direction: column; padding: 10px 0; flex: 1; }
 .admin-sidebar nav a { color: #DDEFE0; text-decoration: none; padding: 10px 20px; font-size: .95rem; position: relative; }

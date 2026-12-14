@@ -20,9 +20,7 @@ $unreadCount = (int) db()->query("SELECT COUNT(*) FROM leads WHERE status = 'new
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle ?? 'Admin') ?> | NS Ecological Services Admin</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="<?= e(base_url('assets/favicon.ico')) ?>" sizes="any">
 <link rel="stylesheet" href="<?= e(base_url('admin/admin.css')) ?>">
 </head>
 <body class="admin-body">

@@ -29,9 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin login | NS Ecological Services</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="<?= e(base_url('assets/favicon.ico')) ?>" sizes="any">
 <link rel="stylesheet" href="<?= e(base_url('admin/admin.css')) ?>">
 </head>
 <body class="admin-auth-page">
@@ -43,10 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php if ($error): ?><p class="admin-form-error"><?= e($error) ?></p><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
-    <label>Username<input type="text" name="username" required autofocus></label>
+    <label>Username<input type="text" name="username" autocomplete="username" required autofocus></label>
     <label>Password
       <span class="admin-auth-card__password-wrap">
-        <input type="password" name="password" id="adminPassword" required>
+        <input type="password" name="password" id="adminPassword" autocomplete="current-password" required>
         <button type="button" class="admin-auth-card__toggle-password" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
       </span>
     </label>
