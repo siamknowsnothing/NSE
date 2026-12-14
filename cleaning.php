@@ -70,7 +70,7 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
   <div class="container">
     <div class="section-header">
       <div class="section-header__main">
-        <p class="eyebrow">Our Cleaning Services</p>
+        <p class="eyebrow">What We Clean</p>
         <h2>Our cleaning services</h2>
       </div>
     </div>

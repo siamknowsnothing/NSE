@@ -2163,3 +2163,31 @@ asks for:
 390/1024/1440px (39 checks) — every page returns 200, zero horizontal
 overflow, zero console errors. No commit needed beyond the badge fix
 already made and committed above.
+
+## Round 6 — Cleaning service (2026-12-14)
+
+**Found and fixed: eyebrow literally repeated the H2.** The sub-services
+section had `<p class="eyebrow">Our Cleaning Services</p>` directly above
+`<h2>Our cleaning services</h2>` — the same four words twice in a row, a
+textbook unedited-template tell. Every other eyebrow/heading pair on the
+site says two different things (e.g. "Get In Touch" / "Need cleaning near
+you?"). Changed the eyebrow to "What We Clean" — still short, still a
+category label, now actually orienting rather than an echo.
+
+**Checked and left alone:** the hero's rich-text photo (hands with a spray
+bottle) reads more like a stock photo than the technician-in-the-field
+photos used elsewhere on the site (pest control, treatments) — but a real
+NS Ecological Services cleaning-job photo doesn't exist yet (this gap was
+already flagged in earlier rounds and is repeated in the "content still
+needed" list at the end of this file), so it was left as the honest
+placeholder it is rather than replaced with another stock image. The six
+sub-service cards (factory/industrial, office, home, water tank, carpet &
+sofa, blind cleaning) all have specific, differentiated copy — no reused
+boilerplate between them. No FAQs are tied to this service in the CMS, so
+the FAQ section correctly doesn't render (content-driven, not a bug). The
+quote form correctly defaults to "Factory/industrial cleaning" rather than
+a blank or generic choice, matching the company's stated B2B focus.
+
+**Tests:** `php -l` clean. `visual-home.spec.js` unaffected (unchanged,
+0.00–0.33%). Ad-hoc check at 390–1440px on `/cleaning-service` — zero
+overflow, zero console errors.
