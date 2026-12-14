@@ -10,7 +10,7 @@ $vision = get_page_section('about', 'vision');
 $callback = get_page_section('about', 'callback');
 $team = get_page_section('about', 'team');
 $promise = get_page_section('about', 'promise');
-$metaDescription = $intro['body'] ?? '';
+$metaDescription = 'Why NS Ecological Services exists: to fix pest problems at the root, not just spray and leave. Trained teams, safe products, serving Dhaka and Chattogram.';
 
 $reviews = get_reviews();
 

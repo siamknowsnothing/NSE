@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
 
-$pageTitle = 'NS Ecological Services — Pest Control & Cleaning in Dhaka & Chattogram, Bangladesh';
+$pageTitle = 'Pest Control & Cleaning in Dhaka & Chattogram | NS Ecological Services';
 $metaDescription = 'Pest control and professional cleaning for factories, offices and homes across Dhaka and Chattogram. Trained team, safe products, clear quotes.';
 $currentPage = 'home';
 $homeV2 = true;

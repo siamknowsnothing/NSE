@@ -2466,3 +2466,85 @@ Verified via Playwright: zero console errors on both `/admin/login.php`
 and the homepage after the change (previously 1 error — the favicon
 404 — plus 1 verbose autocomplete warning on login); all four new
 favicon/touch-icon files and the self-hosted font file return HTTP 200.
+
+## Round 7 — Sitewide SEO audit (2026-12-15)
+
+All 10 pages from the brief are done; moving into the deferred
+site-wide checks (SEO, schema, performance, final unslop). Ran a
+technical + on-page audit against the local dev server directly
+(crawling every key page's `<title>`, meta description, canonical tag,
+H1 count, image alt text, and JSON-LD) rather than relying on tools
+that need a live production URL (Search Console, PageSpeed Insights) —
+the site isn't deployed yet.
+
+**Crawlability — already solid, no changes:** `robots.txt` correctly
+disallows `/app/`, `/database/`, `/admin/`, `/uploads/`, allows
+everything else, and points at `sitemap.xml`. The sitemap (served via
+`sitemap.php`) lists exactly the 20 real content URLs — home, the 3
+service hubs, about, company profile, contact, and all 13 treatment
+pages — correctly excluding 404 and (reasonably) privacy. Canonical
+tags are present and self-referencing on every page checked.
+`base_url()` is config-driven, not hardcoded to localhost, so this all
+carries over correctly once deployed.
+
+**Found and fixed — two real on-page issues:**
+1. The homepage `<title>` rendered at roughly 85 characters ("NS
+   Ecological Services — Pest Control & Cleaning in Dhaka & Chattogram,
+   Bangladesh"), well past the ~50–60 char range Google reliably shows
+   before truncating by pixel width. Since the hero H1 is a brand
+   tagline ("Cleaner Spaces, Healthier People," protected, can't carry
+   keywords), the title tag is the page's main carrier for "pest
+   control," "cleaning," and the two cities — so it needed to stay
+   complete, just shorter. Reordered to query-first and trimmed to
+   `Pest Control & Cleaning in Dhaka & Chattogram | NS Ecological
+   Services` (~71 chars) — still long enough to want a shorter cut on
+   some devices, but a meaningfully smaller truncation risk, and the
+   full keyword phrase now sits before the likely cut point.
+2. `about.php` set `$metaDescription = $intro['body']` — the full
+   first-paragraph CMS copy, which rendered as a 693-character meta
+   description. Google would have truncated this to ~155–160 characters
+   mid-sentence in search results, cutting off before any real point was
+   made. Every other page in the site (`index.php`, `services.php`,
+   etc.) already writes a short, dedicated meta description as a plain
+   string rather than reusing body content — About was the one
+   exception. Wrote a dedicated ~154-character description using only
+   facts already on the page (root-cause approach, trained teams, safe
+   products, Dhaka/Chattogram), matching the sitewide pattern instead of
+   adding a new CMS field for a one-off.
+
+**Checked and left alone:**
+- The 13 treatment pages' meta descriptions run 79–112 characters —
+  shorter than the 150–160 ideal, but each is specific and accurate (not
+  generic), and under-length is a much smaller risk than truncation.
+  Rewriting 13 CMS-stored descriptions for a few extra characters each
+  wasn't worth the content-drift risk; flagged here as a minor future
+  polish item, not fixed.
+- Image alt text sitewide: every `<img>` has an `alt` attribute (no
+  gaps at all). Spot-checked every `alt=""` sitewide one by one —
+  all of them are correctly decorative (either `aria-hidden="true"`,
+  or sitting directly next to visible text/an `aria-label` that already
+  names the same thing, e.g. the homepage header logo next to the
+  "NS Ecological Services" wordmark, or a treatment card's small badge
+  icon layered on a hero image that already has full descriptive alt
+  text). None were silently missing real alt text.
+- JSON-LD schema is already thorough: a parent `LocalBusiness` with
+  `@id`, name/url/image/telephone/email/description, a conditional
+  `founder` (Person, only when `proprietor_name` is actually set — no
+  fabricated founder), `sameAs` filtered to drop empty values, and two
+  `department` branch locations (Chattogram, Dhaka) each with their own
+  `PostalAddress` and phone. Plus `BreadcrumbList` on every inner page,
+  `Service` on service-type pages, and `FAQPage` wherever there are real
+  FAQs. Confirmed `openingHours`/`priceRange` are correctly left out of
+  the schema entirely rather than fabricated — the CMS's
+  `office_hours_text` setting is blank (already on the known
+  content-gap list) and there's no price-range field at all, consistent
+  with the no-invented-numbers rule. Worth adding `openingHours` to
+  `organization_schema()` once the client provides real hours — noted
+  for the final content-needed list, not done now since there's nothing
+  real to put in it yet.
+
+**Tests:** `php -l` clean on `index.php` and `about.php`.
+`visual-home.spec.js` unaffected (0.00–0.33%, unchanged — the title/meta
+changes don't touch the protected markup). Verified both new strings
+render correctly in the browser tab and the homepage console stays
+clean.
