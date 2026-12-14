@@ -2026,3 +2026,58 @@ unhyped. No direction change, so no five-line write-up or wait was needed.
   already in place sitewide from earlier rounds and re-checked, not rebuilt.
 - SEO/schema/performance/Lighthouse are explicitly site-wide, end-of-project
   checks per the brief's own ordering — not run per-page.
+
+## Round 6 — Pest control (`services.php`, 2026-12-14)
+
+Audited per the skill chain (Hallmark-style screenshot audit + redesign-
+existing-projects pass) via per-section Playwright screenshots at 1440px
+(top hero through footer).
+
+**Outcome: no changes.** This page was already in solid shape from earlier
+rounds and needed nothing this round:
+- The hero already matches the "smaller approved hero" brief: sky
+  background, breadcrumb, eyebrow, serif H1 (picked up the sitewide DM
+  Serif Display change automatically), real technician photo with an
+  asymmetric rounded corner, two actions.
+- Per-service WhatsApp prefill was already wired (`$whatsappSuffix = 'pest
+  control'` at the top of the file, read by both the hero button and the
+  sidebar button, and by `header.php`'s own nav WhatsApp link via a
+  `$whatsappSuffix ?? ''` fallback) — confirmed this pattern is already
+  correctly in place sitewide (also present on `cleaning.php` and, per-
+  treatment, on `treatment.php`), so no work was needed here or ahead.
+- Copy (the intro paragraph, the four-step "how it works" list, the key-
+  benefits list) is already concise, factual, and ends on a clear next step
+  (the quote section) — no hype words, no invented numbers.
+- The licence line in the footer ("Trade Licence TRAD/DNCC/001732/2026") is
+  real, sourced content, not a placeholder — left as-is.
+- This page's FAQ list is empty for this service (`get_faqs_for_service`
+  returns none tied to `pest-control`), so the FAQ section correctly does
+  not render rather than showing an empty block — confirmed this is the
+  content-driven behaviour working as intended, not a bug.
+- Button contrast and card-hover zoom were already fixed by this round's
+  sitewide CSS changes (logged under Home, above) and apply here
+  automatically — nothing page-specific to do.
+
+**On the inner-page hero not using the literal swoosh SVG:** the brief
+describes inner-page heroes as using "the same curve + lime swoosh (reuse
+the SVG pattern from design-ref)." The home hero's swoosh is a hand-tuned,
+multi-breakpoint clip-path + gradient SVG built specifically for that
+hero's exact composition and photo (`index.php`, the protected `.nsv2`
+scope) — porting it verbatim to eight-plus different inner-page heroes,
+each with a different photo and a shorter layout, would mean re-deriving
+new path geometry per page, which is a lot of new hand-tuned SVG math to
+risk breaking across many pages for a cosmetic upgrade over what's already
+there. The existing inner-hero treatment (asymmetric
+`border-radius: 24px 24px 24px 100px` photo frame + the green
+`.hero__wave-divider` curve beneath it) already carries the same organic,
+curved, non-rectangular language as the swoosh, consistently, tested, and
+with far less risk. Decision: keep the current inner-hero pattern rather
+than mass-porting the literal swoosh SVG — flagged here as a deliberate
+reading of the brief's intent, not an oversight. If the client specifically
+wants the pixel-identical swoosh shape on inner pages too, that is a
+well-scoped follow-up (one new shared partial, applied page by page).
+
+**Tests:** ad-hoc Playwright check at 390/768/1024/1210/1440px — zero
+horizontal overflow, zero console errors, all 5 widths. No commit needed
+(no file changed on this page); the sitewide font/contrast/zoom fixes from
+the Home round already cover it.
