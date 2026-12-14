@@ -66,7 +66,7 @@ if ($faqs) {
       <?php if ($treatment['icon_path']): ?>
         <div class="treatment-hero-photo">
           <img class="rich-text__hero-img" src="<?= e(base_url(hero_image_path($treatment['icon_path']))) ?>" width="1600" height="1200" alt="NS Ecological Services technician treating <?= e(strtolower($treatment['name_en'])) ?> on site" loading="eager">
-          <?php if ($treatment['slug'] !== 'bird-control'): ?>
+          <?php if (!in_array($treatment['slug'], ['bird-control', 'bed-bug'], true)): ?>
             <div class="treatment-hero-photo__badge">
               <img src="<?= e(base_url($treatment['icon_path'])) ?>" width="120" height="90" alt="Close-up of a <?= e(strtolower($treatment['name_en'])) ?>" loading="lazy">
               <span>What it looks like</span>

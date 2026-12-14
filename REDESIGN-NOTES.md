@@ -2081,3 +2081,54 @@ well-scoped follow-up (one new shared partial, applied page by page).
 horizontal overflow, zero console errors, all 5 widths. No commit needed
 (no file changed on this page); the sitewide font/contrast/zoom fixes from
 the Home round already cover it.
+
+## Round 6 — Treatments index + treatment template (2026-12-14)
+
+Audited `treatments.php` (the index) and, since it shares one card pattern,
+`treatment.php` (the per-treatment detail template) in the same pass.
+
+**Found and fixed: the "Bed bug" badge icon is a bedsheet, not a bug.**
+Every treatment card shows a small corner badge with a close-up of the
+pest, read from `icon_path` — a real macro photo for 12 of the 13
+treatments, clearly recognisable even at the ~56px badge size (cockroach,
+rat, mosquito, ant, termite, etc.). Bed bug's `icon_path`
+(`bed-bug-card.webp`) is a photo of bedsheets, not a bug (no bed-bug macro
+photo was sourced in an earlier round — same gap this project's notes
+already flagged for that treatment). At badge size it read as an
+unrecognisable blurry grey square next to a row of sharp, identifiable
+pest close-ups — exactly the kind of "broken placeholder" CLAUDE.md §12
+says not to show. The code already had a precedent for this exact
+situation: `bird-control`'s badge is hidden the same way, because its
+`icon_path` isn't a close-up either. Extended that existing exclusion to
+cover `bed-bug` too, in both places the badge appears — the index card
+(`treatments.php`) and the detail page's "What it looks like" panel
+(`treatment.php`) — rather than inventing or stock-sourcing a bed bug photo
+to fill it. A real bed-bug macro photo is still on the "content needed
+from client" list (see the end of this file).
+- Changed: `treatments.php`, the badge's `if ($t['slug'] !== 'bird-control')`
+  → `if (!in_array($t['slug'], ['bird-control', 'bed-bug'], true))`.
+- Changed: `treatment.php`, same change to the "What it looks like" badge's
+  condition.
+
+**Found and fixed: a lone trailing card in the 3-column grid.** 13
+treatments in 3 columns leaves one card alone on the last row, pinned to
+the left edge with two empty tracks beside it — reads unfinished. Added
+one CSS rule, `.treatment-card:last-child:nth-child(3n + 1) { grid-column:
+2 }`, which centres a true trailing-solo card in the middle column without
+touching the grid for any row that's actually full; it's a formula, not a
+hardcoded "item 13," so it still does the right thing if the treatment
+count ever changes to another multiple of three plus one.
+
+**Everything else audited clean:** the hero already matches the smaller-
+hero inner-page pattern (sky bg, breadcrumb, eyebrow, serif H1 — picked up
+the sitewide font change automatically); copy is short and factual; the
+quote-section form correctly starts on "Choose a service" rather than
+guessing one, since this page isn't about a single service; real technician
+photos throughout, no stock or AI imagery.
+
+**Tests:** `tests/visual-home.spec.js` still 5/5 passing (unchanged,
+0.00–0.33%). Ad-hoc Playwright check at 390–1440px on `/treatments` — zero
+overflow, zero console errors. `php -l` clean on both changed files.
+
+**Commit:** one milestone — "Treatments: fix bed-bug's non-representative
+badge icon, centre a lone trailing grid card."

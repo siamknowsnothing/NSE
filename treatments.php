@@ -41,7 +41,7 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
           <?php if ($t['icon_path']): ?>
             <div class="treatment-card__media">
               <img src="<?= e(base_url(hero_image_path($t['icon_path']))) ?>" width="800" height="600" alt="NS Ecological Services technician treating <?= e(strtolower($t['name_en'])) ?>" loading="lazy">
-              <?php if ($t['slug'] !== 'bird-control'): ?>
+              <?php if (!in_array($t['slug'], ['bird-control', 'bed-bug'], true)): ?>
                 <div class="treatment-card__badge">
                   <img src="<?= e(base_url($t['icon_path'])) ?>" alt="" loading="lazy">
                 </div>

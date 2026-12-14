@@ -287,7 +287,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 .treatments-index-grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
 @media (min-width: 700px) { .treatments-index-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .treatments-index-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) {
+  .treatments-index-grid { grid-template-columns: repeat(3, 1fr); }
+  /* a trailing solo card (13 treatments / 3 cols) centres instead of hugging the left edge */
+  .treatments-index-grid > .treatment-card:last-child:nth-child(3n + 1) { grid-column: 2; }
+}
 .treatment-card {
   background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
   text-decoration: none; color: var(--ink); display: flex; flex-direction: column;
