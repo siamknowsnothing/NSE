@@ -53,13 +53,14 @@ include __DIR__ . '/app/partials/header.php';
       <path d="M-20 260 C 220 220, 420 300, 620 260 S 860 210, 960 240"/>
       <path d="M-20 360 C 160 330, 380 400, 600 360 S 820 320, 900 350"/>
     </g>
+    <path d="M0 470 C 230 430, 520 500, 880 515 L0 515 Z" fill="#DDF0E4" opacity=".8"/>
   </svg>
 
   <?php $heroAlt = 'NS Ecological Services technician spraying a garment factory sewing floor'; ?>
-  <svg class="art" viewBox="0 0 1536 515" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="<?= e($heroAlt) ?>">
+  <svg class="art" viewBox="700 0 836 515" preserveAspectRatio="xMinYMid slice" role="img" aria-label="<?= e($heroAlt) ?>">
     <defs>
       <clipPath id="heroClip">
-        <path d="M1150 0 C 975 60, 812 205, 790 360 C 780 440, 820 495, 905 515 L1536 515 L1536 0 Z"/>
+        <path d="M1150 0 C 985 55, 850 170, 832 300 C 818 400, 880 480, 985 515 L1536 515 L1536 0 Z"/>
       </clipPath>
       <linearGradient id="sw1" x1="0" y1="1" x2="1" y2="0">
         <stop offset="0" stop-color="#16A34A"/><stop offset=".55" stop-color="#3CC164"/><stop offset="1" stop-color="#9BE7A9"/>
@@ -73,14 +74,13 @@ include __DIR__ . '/app/partials/header.php';
     </defs>
     <g clip-path="url(#heroClip)"><g class="photo-in">
       <image href="<?= e(base_url($hero['image_path'])) ?>" x="760" y="-30" width="900" height="600" preserveAspectRatio="xMidYMid slice"/>
-      <rect x="760" y="0" width="420" height="515" fill="url(#feather)"/>
+      <rect x="800" y="0" width="420" height="515" fill="url(#feather)"/>
     </g></g>
-    <path d="M1132 0 L1192 0 C 1010 58, 862 190, 812 330 C 836 205, 960 70, 1132 0 Z" fill="url(#sw2)"/>
+    <path d="M1132 0 L1192 0 C 1020 55, 892 165, 852 300 C 870 180, 970 66, 1132 0 Z" fill="url(#sw2)"/>
     <g class="swoosh">
-      <path d="M860 515 C 1080 512, 1320 440, 1536 268 L1536 352 C 1360 470, 1150 515, 960 515 Z" fill="url(#sw1)"/>
+      <path d="M930 515 C 1120 512, 1330 440, 1536 268 L1536 352 C 1370 470, 1180 515, 1010 515 Z" fill="url(#sw1)"/>
       <path d="M965 515 C 1170 512, 1380 450, 1536 360 L1536 515 Z" fill="#C8F2D2" opacity=".92"/>
     </g>
-    <path d="M0 470 C 230 430, 520 500, 880 515 L0 515 Z" fill="#DDF0E4" opacity=".8"/>
   </svg>
 
   <div class="wrap">
@@ -124,7 +124,7 @@ include __DIR__ . '/app/partials/header.php';
 <section class="svc" id="services" aria-labelledby="svc-h">
   <div class="wrap">
     <div class="svc-head">
-      <div><p class="eyebrow">Our Services</p><h2 id="svc-h"><?php if ($servicesIntro['heading'] === 'Our services'): ?>Comprehensive cleaning and<br>pest control solutions.<?php else: ?><?= e($servicesIntro['heading']) ?><?php endif; ?></h2></div>
+      <div><p class="eyebrow">Our Services</p><h2 id="svc-h"><?php if ($servicesIntro['heading'] === 'Our services'): ?>Comprehensive cleaning and pest control solutions.<?php else: ?><?= e($servicesIntro['heading']) ?><?php endif; ?></h2></div>
       <span class="div" aria-hidden="true"></span>
       <p>We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.</p>
     </div>

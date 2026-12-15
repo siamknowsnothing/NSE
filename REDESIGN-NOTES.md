@@ -2740,3 +2740,92 @@ OG image) → handoff screenshots. Every commit left `visual-home.spec.js`
 passing and was preceded by `php -l` on every touched file. Nothing was
 pushed, merged, or touched on `main` — everything is on `redesign-v2`,
 exactly as instructed.
+
+## Round 8 — Protected-area regression fix (2026-12-15)
+
+**What happened:** after the Round 7 handoff, the client reported the
+protected `.nsv2` header/hero/services area had visibly drifted from
+`design-ref/index.html`: bigger header logo/nav text, the "Dhaka &
+Chattogram" trust item overlapping the hero photo around 1210px, the
+services H2 breaking into an orphaned 3-line wrap
+("Comprehensive cleaning / and / pest control solutions."), and the
+"OUR SERVICES" eyebrow rendering navy instead of green.
+
+**Investigation finding (important):** none of this was caused by any
+polish-round edit. `git diff before-final-polish -- assets/css/home-v2.css`
+came back completely empty, and `git diff before-final-polish -- index.php`
+showed zero changes anywhere in the header/hero/services region (only
+below-the-fold sections changed, which were in scope). A live render of
+the *old*, already-committed `design-ref/index.html` at 1210px was
+pixel-identical to the live site's bug — the overlap, the H2 orphan and
+(as traced below) the eyebrow color were all pre-existing bugs already
+baked into the previously-approved reference, not regressions from
+this session's work.
+
+**The fix:** the client updated `design-ref/index.html` (v2) to correct
+the hero-photo width formula, the header breakpoint, the button
+wrapping and the services H2 wrap. That update was re-ported — CSS and
+markup only, same `.nsv2`-prefix scoping, all CMS bindings kept — into
+`assets/css/home-v2.css` and `index.php`:
+- `.hero .art` width changed from a flat `100%` to
+  `min(836px,max(54.4vw,calc(100vw - 760px)))` so the photo narrows
+  instead of pushing into the copy column.
+- New `@media (max-width:1400px)` and `@media (max-width:1440px)`
+  blocks shrink `.hero-copy`, nav, buttons and the trust row earlier,
+  closing the 1281–1440px header-overflow gap.
+- The mobile-art switchover breakpoint moved from `max-width:1060px`
+  to `max-width:1180px` (the trust-wrap breakpoint itself stays at
+  1060px — this gap is intentional, covered by the new 1400/1440
+  blocks above it).
+- `.svc-head h2` gained `text-wrap:balance;max-width:15.5em`, and the
+  forced `<br>` was removed from the "Comprehensive cleaning and pest
+  control solutions." override text in `index.php` — the browser now
+  balances the break instead of a hardcoded one assuming a fixed
+  column width.
+- The hero SVG's `viewBox`, `preserveAspectRatio`, clip-path curve,
+  feather-rect offset, crescent and swoosh paths were all updated to
+  match the v2 reference exactly (tighter curve, so the photo clears
+  the trust row at every width in 1061–1600px).
+
+**Eyebrow bug, root cause:** `.svc-head p{font-size:21px;line-height:1.42;
+color:var(--navy-80)}` is a plain `p` descendant selector, so it was also
+matching `<p class="eyebrow">Our Services</p>` — a sibling of the H2, not
+the intended description paragraph — and winning the cascade over
+`.eyebrow{color:var(--green)}` by one extra selector part
+(`.svc-head p` = 2 classes + 1 type vs. `.eyebrow` = 2 classes). This
+also explained the big pixel-diff spike that appeared once the test
+threshold was tightened: the leaked `font-size:21px;line-height:1.42`
+made the eyebrow ~5.8px taller than it should be, shifting the H2 and
+every card below it down by that amount. Confirmed present in **both**
+the live site and `design-ref/index.html` (not something introduced
+this session). Fixed with a minimal, scoped selector change —
+`.svc-head p:not(.eyebrow){...}` — applied identically to both
+`assets/css/home-v2.css` and `design-ref/index.html`, so the reference
+and the port stay pixel-consistent and both render the eyebrow green.
+
+**Test hardening (`tests/visual-home.spec.js`):**
+- Threshold tightened from 3% to 1% diff per width.
+- Widths expanded from `{1210,1440,1536,1024,390}` to
+  `{1100,1210,1280,1366,1440,1536,1024,390}`.
+- New test: "hero copy and trust row never overlap the photo,
+  1061-1600px" — walks every 20px step in that range, reads the actual
+  rendered hero clip-path curve via `getPointAtLength`/`getScreenCTM`
+  (so it's exact, not a hand-computed approximation of the Bezier
+  curve), and asserts `.hero-copy`'s and every `.trust li`'s right
+  edge stays left of the photo's visible edge at that row's height.
+  Skips automatically below 1180px, where the desktop photo is
+  `display:none` and the mobile art takes over.
+- All 9 tests pass (8 width checks + the overlap guard).
+
+**New guard rule**, added to `./CLAUDE.md` (project-level, not the
+global one): polish skills (Unslop/Hallmark/etc.) must not edit the
+`.nsv2` header/hero/services block, and any change to it must be
+re-ported from `design-ref/index.html` with `tests/visual-home.spec.js`
+kept passing.
+
+**Evidence:** `redesign-v2-screenshots/regression-fix/` — live site at
+1210px and 1366px after the fix, plus the corresponding design-ref v2
+baseline captures from the Playwright test run.
+
+Nothing pushed, merged, or touched on `main` — committed on
+`redesign-v2` only.

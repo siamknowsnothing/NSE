@@ -58,7 +58,7 @@ img{display:block;max-width:100%}
   linear-gradient(180deg,var(--sky) 0%,#E3F0FB 100%);
   min-height:515px;height:515px}
 .hero .contours{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
-.hero .art{position:absolute;top:0;right:0;height:100%;width:100%;pointer-events:none}
+.hero .art{position:absolute;top:0;right:0;height:100%;width:min(836px,max(54.4vw,calc(100vw - 760px)));pointer-events:none}
 .hero .wrap{position:relative;z-index:2}
 .hero-copy{max-width:660px;padding:30px 0 44px}
 .eyebrow{display:flex;align-items:center;gap:14px;color:var(--green);font-weight:700;font-size:20px;letter-spacing:.02em;text-transform:uppercase}
@@ -82,9 +82,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
 .svc{position:relative;background:linear-gradient(180deg,#E3F0FB 0%,#EEF6FD 60%,#F4F9FE 100%);padding:14px 0 70px;overflow:hidden}
 .svc::before{content:"";position:absolute;left:-10%;bottom:-120px;width:60%;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(134,239,172,.25),transparent);pointer-events:none}
 .svc-head{display:grid;grid-template-columns:1fr auto 1fr;gap:0 60px;align-items:center}
-.svc-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.04;margin-top:10px;color:var(--navy)}
+.svc-head h2{text-wrap:balance;max-width:15.5em;font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.04;margin-top:10px;color:var(--navy)}
 .svc-head .div{width:1.5px;height:58px;background:#7FB58E;align-self:center}
-.svc-head p{font-size:21px;line-height:1.42;color:var(--navy-80)}
+.svc-head p:not(.eyebrow){font-size:21px;line-height:1.42;color:var(--navy-80)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:28px}
 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--teal);box-shadow:0 10px 28px rgba(11,42,74,.10);isolation:isolate}
 .card .ph{aspect-ratio:16/6.6;overflow:hidden}
@@ -125,6 +125,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
 .mnav .mb .btn{height:52px}
 
 /* ---------- Responsive ---------- */
+@media (max-width:1400px){.hero-copy{max-width:min(660px,calc(100vw - var(--gutter) - min(836px,max(54.4vw,calc(100vw - 760px))) + 40px))}}
+@media (max-width:1440px){.nav{gap:24px}.nav a{font-size:16.5px}.hbtns{gap:10px;margin-left:6px}.hbtns .btn{padding:0 16px;font-size:16.5px;height:44px}.brand b{font-size:23px}.brand small{font-size:14.5px}.brand img{width:64px}.ctas{gap:14px}.ctas .btn{padding:0 22px;font-size:17.5px;height:48px}.trust li{padding:0 16px;gap:10px}.trust svg{width:38px;height:38px}.trust span{font-size:15px}.trust b{font-size:23px}.trust b.sm{font-size:16px}}
 @media (max-width:1280px){
   .nav{gap:26px}.nav a{font-size:16px}.btn{font-size:16px;height:42px;padding:0 16px}
   .brand b{font-size:22px}.brand small{font-size:14px}.brand img{width:62px}
@@ -137,7 +139,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
   .svc-head{grid-template-columns:1fr}.svc-head .div{display:none}.svc-head p{margin-top:14px;font-size:18px}
   .cards{grid-template-columns:1fr 1fr}
 }
-@media (max-width:1060px){
+@media (max-width:1180px){
   .hero{height:auto}
   .hero .art{display:none}
   .m-art{display:block;margin:28px 0 0;position:relative}
@@ -205,13 +207,14 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
       <path d="M-20 260 C 220 220, 420 300, 620 260 S 860 210, 960 240"/>
       <path d="M-20 360 C 160 330, 380 400, 600 360 S 820 320, 900 350"/>
     </g>
+    <path d="M0 470 C 230 430, 520 500, 880 515 L0 515 Z" fill="#DDF0E4" opacity=".8"/>
   </svg>
 
   <!-- photo + curves (desktop/tablet) -->
-  <svg class="art" viewBox="0 0 1536 515" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="NS Ecological Services technician spraying a garment factory sewing floor">
+  <svg class="art" viewBox="700 0 836 515" preserveAspectRatio="xMinYMid slice" role="img" aria-label="NS Ecological Services technician spraying a garment factory sewing floor">
     <defs>
       <clipPath id="heroClip">
-        <path d="M1150 0 C 975 60, 812 205, 790 360 C 780 440, 820 495, 905 515 L1536 515 L1536 0 Z"/>
+        <path d="M1150 0 C 985 55, 850 170, 832 300 C 818 400, 880 480, 985 515 L1536 515 L1536 0 Z"/>
       </clipPath>
       <linearGradient id="sw1" x1="0" y1="1" x2="1" y2="0">
         <stop offset="0" stop-color="#16A34A"/><stop offset=".55" stop-color="#3CC164"/><stop offset="1" stop-color="#9BE7A9"/>
@@ -225,17 +228,16 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
     </defs>
     <g clip-path="url(#heroClip)"><g class="photo-in">
       <image href="img/factory-sewing-floor-spraying-lg.webp" x="760" y="-30" width="900" height="600" preserveAspectRatio="xMidYMid slice"/>
-      <rect x="760" y="0" width="420" height="515" fill="url(#feather)"/>
+      <rect x="800" y="0" width="420" height="515" fill="url(#feather)"/>
     </g></g>
     <!-- top-left green crescent hugging the curve -->
-    <path d="M1132 0 L1192 0 C 1010 58, 862 190, 812 330 C 836 205, 960 70, 1132 0 Z" fill="url(#sw2)"/>
+    <path d="M1132 0 L1192 0 C 1020 55, 892 165, 852 300 C 870 180, 970 66, 1132 0 Z" fill="url(#sw2)"/>
     <!-- big lime swoosh along the bottom -->
     <g class="swoosh">
-      <path d="M860 515 C 1080 512, 1320 440, 1536 268 L1536 352 C 1360 470, 1150 515, 960 515 Z" fill="url(#sw1)"/>
+      <path d="M930 515 C 1120 512, 1330 440, 1536 268 L1536 352 C 1370 470, 1180 515, 1010 515 Z" fill="url(#sw1)"/>
       <path d="M965 515 C 1170 512, 1380 450, 1536 360 L1536 515 Z" fill="#C8F2D2" opacity=".92"/>
     </g>
     <!-- soft pale wave bottom-left -->
-    <path d="M0 470 C 230 430, 520 500, 880 515 L0 515 Z" fill="#DDF0E4" opacity=".8"/>
   </svg>
 
   <div class="wrap">
@@ -277,7 +279,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
 <section class="svc" id="services" aria-labelledby="svc-h">
   <div class="wrap">
     <div class="svc-head">
-      <div><p class="eyebrow">Our Services</p><h2 id="svc-h">Comprehensive cleaning and<br>pest control solutions.</h2></div>
+      <div><p class="eyebrow">Our Services</p><h2 id="svc-h">Comprehensive cleaning and pest control solutions.</h2></div>
       <span class="div" aria-hidden="true"></span>
       <p>We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.</p>
     </div>

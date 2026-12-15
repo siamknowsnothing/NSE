@@ -57,7 +57,7 @@
   linear-gradient(180deg,var(--sky) 0%,#E3F0FB 100%);
   min-height:515px;height:515px}
 .nsv2 .hero .contours{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
-.nsv2 .hero .art{position:absolute;top:0;right:0;height:100%;width:100%;pointer-events:none}
+.nsv2 .hero .art{position:absolute;top:0;right:0;height:100%;width:min(836px,max(54.4vw,calc(100vw - 760px)));pointer-events:none}
 .nsv2 .hero .wrap{position:relative;z-index:2}
 .nsv2 .hero-copy{max-width:660px;padding:30px 0 44px}
 .nsv2 .eyebrow{display:flex;align-items:center;gap:14px;color:var(--green);font-weight:700;font-size:20px;letter-spacing:.02em;text-transform:uppercase}
@@ -81,9 +81,9 @@
 .nsv2 .svc{position:relative;background:linear-gradient(180deg,#E3F0FB 0%,#EEF6FD 60%,#F4F9FE 100%);padding:14px 0 70px;overflow:hidden}
 .nsv2 .svc::before{content:"";position:absolute;left:-10%;bottom:-120px;width:60%;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(134,239,172,.25),transparent);pointer-events:none}
 .nsv2 .svc-head{display:grid;grid-template-columns:1fr auto 1fr;gap:0 60px;align-items:center}
-.nsv2 .svc-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.04;margin-top:10px;color:var(--navy)}
+.nsv2 .svc-head h2{text-wrap:balance;max-width:15.5em;font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.2vw,2.95rem);line-height:1.04;margin-top:10px;color:var(--navy)}
 .nsv2 .svc-head .div{width:1.5px;height:58px;background:#7FB58E;align-self:center}
-.nsv2 .svc-head p{font-size:21px;line-height:1.42;color:var(--navy-80)}
+.nsv2 .svc-head p:not(.eyebrow){font-size:21px;line-height:1.42;color:var(--navy-80)}
 .nsv2 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:28px}
 .nsv2 .card{position:relative;border-radius:14px;overflow:hidden;background:var(--teal);box-shadow:0 10px 28px rgba(11,42,74,.10);isolation:isolate}
 .nsv2 .card .ph{aspect-ratio:16/6.6;overflow:hidden}
@@ -125,6 +125,8 @@
 .nsv2 .mnav .mb .btn{height:52px}
 
 /* ---------- Responsive ---------- */
+@media (max-width:1400px){.nsv2 .hero-copy{max-width:min(660px,calc(100vw - var(--gutter) - min(836px,max(54.4vw,calc(100vw - 760px))) + 40px))}}
+@media (max-width:1440px){.nsv2 .nav{gap:24px}.nsv2 .nav a{font-size:16.5px}.nsv2 .hbtns{gap:10px;margin-left:6px}.nsv2 .hbtns .btn{padding:0 16px;font-size:16.5px;height:44px}.nsv2 .brand b{font-size:23px}.nsv2 .brand small{font-size:14.5px}.nsv2 .brand img{width:64px}.nsv2 .ctas{gap:14px}.nsv2 .ctas .btn{padding:0 22px;font-size:17.5px;height:48px}.nsv2 .trust li{padding:0 16px;gap:10px}.nsv2 .trust svg{width:38px;height:38px}.nsv2 .trust span{font-size:15px}.nsv2 .trust b{font-size:23px}.nsv2 .trust b.sm{font-size:16px}}
 @media (max-width:1280px){
   .nsv2 .nav{gap:26px}.nsv2 .nav a{font-size:16px}.nsv2 .btn{font-size:16px;height:42px;padding:0 16px}
   .nsv2 .brand b{font-size:22px}.nsv2 .brand small{font-size:14px}.nsv2 .brand img{width:62px}
@@ -137,7 +139,7 @@
   .nsv2 .svc-head{grid-template-columns:1fr}.nsv2 .svc-head .div{display:none}.nsv2 .svc-head p{margin-top:14px;font-size:18px}
   .nsv2 .cards{grid-template-columns:1fr 1fr}
 }
-@media (max-width:1060px){
+@media (max-width:1180px){
   .nsv2 .hero{height:auto}
   .nsv2 .hero .art{display:none}
   .nsv2 .m-art{display:block;margin:28px 0 0;position:relative}
