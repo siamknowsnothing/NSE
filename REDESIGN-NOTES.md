@@ -2829,3 +2829,54 @@ baseline captures from the Playwright test run.
 
 Nothing pushed, merged, or touched on `main` — committed on
 `redesign-v2` only.
+
+## Round 9 — Horizontal-overflow investigation (2026-12-15/16)
+
+**Report:** a white vertical strip (~60px) down the right side of the
+page at ~1210px wide, header/hero/sections all ending before the true
+right edge.
+
+**Investigation:** ran exactly the diagnostic requested —
+`document.documentElement.scrollWidth` vs `clientWidth`, on every page
+(home, pest-control, cleaning-service, treatments, a treatment detail
+page, company-profile, about, contact, privacy, 404) at every
+requested width (390/768/1024/1210/1280/1366/1440/1536), plus a
+scroll-to-bottom-and-back pass before each check (to trigger the
+scroll-revealed floating call/WhatsApp buttons, in case *that* was the
+right-edge culprit). `scrollWidth === clientWidth` on every single
+page/width combination — zero horizontal overflow anywhere, and no
+offending elements to list. `elementFromPoint` at the right edge
+(top header row and several points down the page) always resolved to
+real page content, never to `<body>`/`<html>` or a stray fixed/off-canvas
+element. A direct Playwright-MCP screenshot at 1210px (both a fresh
+load and after scrolling) shows content running flush to the right
+edge with no gap — matches the automated result.
+
+Also specifically checked `.hero .art`'s width formula (the one
+element in the protected area using `vw` units, from Round 8) — it's
+inside `.hero{overflow:hidden}`, so even a `100vw`-vs-scrollbar
+rounding difference can't leak past the hero's own box into the
+document. No other `100vw`/raw-`vw`-sized element exists outside the
+mobile off-canvas nav (`.site-nav`, `width:min(320px,85vw)`, which is
+`transform:translateX(100%)` off-screen when closed and was confirmed
+closed in every check).
+
+**Conclusion:** could not reproduce in headless Chromium under the
+client's own repro steps. Likely environment-specific (a non-overlay
+/ "always show" scrollbar setting, browser zoom, or an extension) —
+flagged back to the client with a request for one more data point
+(their exact browser/OS, zoom level, and ideally a screenshot) rather
+than guessing at a fix with nothing to verify it against.
+
+**Delivered anyway:** `tests/no-horizontal-overflow.spec.js` — the
+permanent regression guard requested in step 4. For every page ×
+every width (80 checks total): asserts `scrollWidth <= clientWidth`
+(listing every offending element's tag/class/right-edge/width if it
+ever fails), and asserts the sticky header's right edge resolves to
+real painted content, not `<body>`/`<html>`. Includes the
+scroll-to-bottom-and-back interaction so scroll-triggered chrome is
+covered too. All 80 pass today, establishing a clean baseline this
+test will now protect going forward.
+
+Nothing pushed, merged, or touched on `main` — committed on
+`redesign-v2` only.
