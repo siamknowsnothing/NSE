@@ -5,7 +5,7 @@ require_once __DIR__ . '/app/bootstrap.php';
 $pageTitle = 'Privacy Policy | NS Ecological Services';
 $metaDescription = 'How NS Ecological Services collects, uses and stores the information you share with us.';
 $currentPage = 'privacy';
-$ga4Id = trim((string) setting('ga4_measurement_id'));
+$ga4Id = effective_ga4_id();
 
 include __DIR__ . '/app/partials/header.php';
 

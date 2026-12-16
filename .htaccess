@@ -24,6 +24,7 @@ RewriteRule ^contact/?$ contact.php [L]
 RewriteRule ^privacy/?$ privacy.php [L]
 RewriteRule ^admin/style-guide/?$ admin/style-guide.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^robots\.txt$ robots.php [L]
 
 # --- block sensitive paths ---
 RewriteRule ^app/ - [F,L]

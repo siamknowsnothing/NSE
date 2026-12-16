@@ -15,6 +15,25 @@ function base_url(string $path = ''): string
     return $base . '/' . ltrim($path, '/');
 }
 
+function is_preview_mode(): bool
+{
+    return (bool) (nse_config()['preview_mode'] ?? false);
+}
+
+function preview_email(): string
+{
+    return (string) (nse_config()['preview_email'] ?? '');
+}
+
+/** GA4 measurement ID to actually use — always empty in preview mode, even if one is configured. */
+function effective_ga4_id(): string
+{
+    if (is_preview_mode()) {
+        return '';
+    }
+    return trim((string) setting('ga4_measurement_id'));
+}
+
 /** Small allow-list sanitizer for admin rich-text fields (treatments/services description). */
 function sanitize_rich_text(string $html): string
 {
@@ -288,7 +307,9 @@ function insert_lead(array $data): int
 
 function notify_lead_by_email(array $data): void
 {
-    $to = setting('email_contact');
+    // In preview mode, notifications go to the preview inbox, not the client — the lead itself
+    // is already saved to the database (Inbox) by insert_lead() regardless of this setting.
+    $to = is_preview_mode() ? preview_email() : setting('email_contact');
     if (!$to) {
         return;
     }

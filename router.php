@@ -36,6 +36,7 @@ $routes = [
     'contact' => '/contact.php',
     'privacy' => '/privacy.php',
     'sitemap.xml' => '/sitemap.php',
+    'robots.txt' => '/robots.php',
     'admin/style-guide' => '/admin/style-guide.php',
 ];
 if (isset($routes[$path])) {

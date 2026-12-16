@@ -3,6 +3,9 @@
 /** @var string $metaDescription */
 /** @var string $currentPage slug used to mark the active nav item: home|pest-control|treatments|cleaning-service|about|company-profile|contact */
 $currentPage = $currentPage ?? '';
+if (is_preview_mode()) {
+    $metaRobots = 'noindex, nofollow';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,7 +49,7 @@ $ogImage = $ogImage ?? setting('logo_path');
 <link rel="stylesheet" href="<?= e(base_url($extraHref)) ?>">
 <?php endforeach; endif; ?>
 <script type="application/ld+json"><?= json_encode(organization_schema(), JSON_UNESCAPED_SLASHES) ?></script>
-<?php $ga4Id = trim((string) setting('ga4_measurement_id')); if ($ga4Id): ?>
+<?php $ga4Id = effective_ga4_id(); if ($ga4Id): ?>
 <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga4Id) ?>"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -57,6 +60,10 @@ $ogImage = $ogImage ?? setting('logo_path');
 <?php endif; ?>
 </head>
 <body>
+
+<?php if (is_preview_mode()): ?>
+<div role="note" style="background:#082C4C;color:#fff;text-align:center;font:600 13px/1.6 system-ui,-apple-system,sans-serif;padding:6px 12px;">Preview: this site is not live yet.</div>
+<?php endif; ?>
 
 <a class="skip-link" href="#main">Skip to content</a>
 
