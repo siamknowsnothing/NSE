@@ -223,6 +223,36 @@ function get_page_section(string $page, string $sectionKey): ?array
     return $row ?: null;
 }
 
+/** Admin-editable meta title/description/OG image for a static page (Settings → SEO tab). */
+function get_page_seo(string $pageSlug): ?array
+{
+    $stmt = db()->prepare('SELECT * FROM page_seo WHERE page_slug = ? LIMIT 1');
+    $stmt->execute([$pageSlug]);
+    return $stmt->fetch() ?: null;
+}
+
+/**
+ * Applies a static page's admin-set SEO overrides (if any) on top of the page's own
+ * hardcoded defaults. Call right before including header.php:
+ *   [$pageTitle, $metaDescription, $ogImage] = seo_override('home', $pageTitle, $metaDescription, $ogImage ?? null);
+ */
+function seo_override(string $pageSlug, string $title, string $description, ?string $ogImage): array
+{
+    $seo = get_page_seo($pageSlug);
+    if ($seo) {
+        if (!empty($seo['meta_title'])) {
+            $title = $seo['meta_title'];
+        }
+        if (!empty($seo['meta_description'])) {
+            $description = $seo['meta_description'];
+        }
+        if (!empty($seo['og_image_path'])) {
+            $ogImage = $seo['og_image_path'];
+        }
+    }
+    return [$title, $description, $ogImage];
+}
+
 function get_treatments(bool $publishedOnly = true): array
 {
     $sql = 'SELECT * FROM treatments' . ($publishedOnly ? ' WHERE published = 1' : '') . ' ORDER BY sort_order ASC';

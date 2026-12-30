@@ -6,6 +6,8 @@ $pageTitle = 'Company Profile | NS Ecological Services';
 $metaDescription = 'NS Ecological Services company profile: proprietor, licences, vision and mission, how we work, and the factories and businesses that trust us.';
 $currentPage = 'company-profile';
 
+[$pageTitle, $metaDescription, $ogImage] = seo_override('company-profile', $pageTitle, $metaDescription, $ogImage ?? null);
+
 $clients = get_clients();
 $treatments = get_treatments();
 $cleaningSubs = get_services_by_category('cleaning', 'cleaning-service');

@@ -11,15 +11,15 @@ if (!$treatment) {
     exit;
 }
 
-$pageTitle = $treatment['name_en'] . ' | NS Ecological Services';
-$metaDescription = $treatment['summary'];
+$pageTitle = $treatment['meta_title'] ?: ($treatment['name_en'] . ' | NS Ecological Services');
+$metaDescription = $treatment['meta_description'] ?: $treatment['summary'];
 $currentPage = 'treatments';
 $whatsappSuffix = $treatment['whatsapp_prefill'] ?: $treatment['name_en'];
 
 $faqs = get_faqs_for_treatment((int) $treatment['id']);
 $canonicalPath = 'treatments/' . $treatment['slug'];
-if ($treatment['icon_path']) {
-    $ogImage = hero_image_path($treatment['icon_path']);
+if ($treatment['og_image_path'] || $treatment['icon_path']) {
+    $ogImage = $treatment['og_image_path'] ?: hero_image_path($treatment['icon_path']);
 }
 
 include __DIR__ . '/app/partials/header.php';

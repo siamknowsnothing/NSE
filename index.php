@@ -14,6 +14,15 @@ $whyUs = get_page_section('home', 'why_choose_us');
 $gallery = get_page_section('home', 'gallery');
 $homeFaq = get_page_section('home', 'faq');
 $aboutTeaser = get_page_section('home', 'about_teaser'); // reused for the new "About" section (I) below
+$howWeWork = get_page_section('home', 'how_we_work');
+$ctaInspection = get_page_section('home', 'cta_inspection');
+$finalCta = get_page_section('home', 'final_cta');
+
+$heroExtra = $hero['extra'] ?? [];
+$serviceCards = ($servicesIntro['extra'] ?? []) ?: [];
+$finalCtaExtra = $finalCta['extra'] ?? [];
+
+[$pageTitle, $metaDescription, $seoOgImage] = seo_override('home', $pageTitle, $metaDescription, null);
 
 $pestControl = get_service_by_slug('pest-control');
 $industrialCleaning = get_service_by_slug('factory-cleaning');
@@ -31,7 +40,7 @@ $useHeroVideo = $heroMediaType === 'video' && $heroVideoMp4 && $heroVideoWebm &&
 $whatsappSuffix = '';
 $officeHours = trim((string) setting('office_hours_text'));
 
-$ogImage = $useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? 'assets/img/work/sewing-floor-spray-og.webp');
+$ogImage = $seoOgImage ?? ($useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? 'assets/img/work/sewing-floor-spray-og.webp'));
 $preloadImage = $useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? null);
 
 include __DIR__ . '/app/partials/header.php';
@@ -89,15 +98,15 @@ include __DIR__ . '/app/partials/header.php';
       <h1 id="hero-h"><?php if ($hero['heading'] === 'Cleaner Spaces, Healthier People'): ?>Cleaner Spaces,<br>Healthier People<?php else: ?><?= e($hero['heading']) ?><?php endif; ?></h1>
       <p class="lead"><?= e($hero['body']) ?></p>
       <div class="ctas">
-        <a class="btn btn-fill" href="#inspection">Request a Free Inspection <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-out" href="#services">Explore Services</a>
+        <a class="btn btn-fill" href="#inspection"><?= e($heroExtra['cta_primary'] ?? 'Request a Free Inspection') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-out" href="#services"><?= e($heroExtra['cta_secondary'] ?? 'Explore Services') ?></a>
       </div>
       <ul class="trust">
         <?php if ($clients): ?>
-        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 42V22l10 7v-7l10 7v-7l10 7V8h6v34z"/><path d="M12 36h4M21 36h4M30 36h4"/></svg><div><b><?= count($clients) ?>+</b><span>Factories Served</span></div></li>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 42V22l10 7v-7l10 7v-7l10 7V8h6v34z"/><path d="M12 36h4M21 36h4M30 36h4"/></svg><div><b><?= count($clients) ?>+</b><span><?= e($heroExtra['trust_factories_label'] ?? 'Factories Served') ?></span></div></li>
         <?php endif; ?>
-        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 4 7 10v12c0 11 7.3 18.5 17 22 9.7-3.5 17-11 17-22V10z"/><path d="m16 24 6 6 11-12"/></svg><div><b class="sm">Government-<br>Approved Licence</b></div></li>
-        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><div><b class="sm">Dhaka &amp;<br>Chattogram</b></div></li>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 4 7 10v12c0 11 7.3 18.5 17 22 9.7-3.5 17-11 17-22V10z"/><path d="m16 24 6 6 11-12"/></svg><div><b class="sm"><?= nl2br(e($heroExtra['trust_license_label'] ?? "Government-\nApproved Licence")) ?></b></div></li>
+        <li><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><div><b class="sm"><?= nl2br(e($heroExtra['trust_coverage_label'] ?? "Dhaka &\nChattogram")) ?></b></div></li>
       </ul>
     </div>
   </div>
@@ -126,33 +135,33 @@ include __DIR__ . '/app/partials/header.php';
     <div class="svc-head">
       <div><p class="eyebrow">Our Services</p><h2 id="svc-h"><?php if ($servicesIntro['heading'] === 'Our services'): ?>Comprehensive cleaning and pest control solutions.<?php else: ?><?= e($servicesIntro['heading']) ?><?php endif; ?></h2></div>
       <span class="div" aria-hidden="true"></span>
-      <p>We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.</p>
+      <p><?= e($servicesIntro['body'] ?: 'We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.') ?></p>
     </div>
+    <?php
+      // Card title/subtitle/image/link are CMS-driven (Admin → Home → services_intro,
+      // "Repeatable items" JSON); each card's icon stays fixed by position.
+      $svcCardDefaults = [
+          ['title' => 'Pest Control Services', 'subtitle' => 'Safe and effective pest management for long-term protection.', 'image' => 'assets/img/home-v2/fogging-sewing-floor-jinnat-apparels-lg.webp', 'alt' => 'Technician fogging a garment factory floor', 'link' => 'pest-control'],
+          ['title' => 'Industrial Cleaning', 'subtitle' => 'Professional cleaning for factories, offices and large facilities.', 'image' => 'assets/img/home-v2/spraying-industrial-dryers-laundry-lg.webp', 'alt' => 'Technician treating industrial machinery on a factory floor', 'link' => 'cleaning-service#factory-cleaning'],
+          ['title' => 'General Cleaning', 'subtitle' => 'Reliable and hygienic cleaning for homes and workplaces.', 'image' => 'assets/img/home-v2/washroom-drain-spraying-lg.webp', 'alt' => 'Technician cleaning and treating a washroom', 'link' => 'cleaning-service'],
+      ];
+      $svcCardIcons = [
+          '<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><ellipse cx="20" cy="23" rx="7" ry="10"/><circle cx="20" cy="11" r="4"/><path d="M13 19H6M13 26H6M14 32l-5 4M27 19h7M27 26h7M26 32l5 4M17 8l-3-4M23 8l3-4M20 15v18"/></svg>',
+          '<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 4 17 20M12 20h12l2 4-4 12H8l2-12z"/><path d="M14 28v6M18 28v6M31 10l3-1M32 15h3M30 20l3 2"/></svg>',
+          '<svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 20 6l15 13"/><path d="M9 16v18h22V16"/><path d="M17 34v-9h6v9"/></svg>',
+      ];
+    ?>
     <div class="cards">
+      <?php foreach ($svcCardDefaults as $i => $default): $card = $serviceCards[$i] ?? $default; ?>
       <article class="card">
-        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/fogging-sewing-floor-jinnat-apparels-lg.webp')) ?>" alt="Technician fogging a garment factory floor" loading="lazy" width="1600" height="1200"></div>
+        <div class="ph"><img src="<?= e(base_url($card['image'] ?? $default['image'])) ?>" alt="<?= e($card['alt'] ?? $default['alt']) ?>" loading="lazy" width="1600" height="1200"></div>
         <div class="cap">
-          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><ellipse cx="20" cy="23" rx="7" ry="10"/><circle cx="20" cy="11" r="4"/><path d="M13 19H6M13 26H6M14 32l-5 4M27 19h7M27 26h7M26 32l5 4M17 8l-3-4M23 8l3-4M20 15v18"/></svg>
-          <div><h3><a class="stretch" href="<?= e(base_url('pest-control')) ?>">Pest Control Services</a></h3><p>Safe and effective pest management for long-term protection.</p></div>
+          <?= $svcCardIcons[$i] ?>
+          <div><h3><a class="stretch" href="<?= e(base_url($card['link'] ?? $default['link'])) ?>"><?= e($card['title'] ?? $default['title']) ?></a></h3><p><?= e($card['subtitle'] ?? $default['subtitle']) ?></p></div>
           <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </article>
-      <article class="card">
-        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/spraying-industrial-dryers-laundry-lg.webp')) ?>" alt="Technician treating industrial machinery on a factory floor" loading="lazy" width="1600" height="1200"></div>
-        <div class="cap">
-          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 4 17 20M12 20h12l2 4-4 12H8l2-12z"/><path d="M14 28v6M18 28v6M31 10l3-1M32 15h3M30 20l3 2"/></svg>
-          <div><h3><a class="stretch" href="<?= e(base_url('cleaning-service')) ?>#factory-cleaning">Industrial Cleaning</a></h3><p>Professional cleaning for factories, offices and large facilities.</p></div>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </article>
-      <article class="card">
-        <div class="ph"><img src="<?= e(base_url('assets/img/home-v2/washroom-drain-spraying-lg.webp')) ?>" alt="Technician cleaning and treating a washroom" loading="lazy" width="1600" height="1200"></div>
-        <div class="cap">
-          <svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 20 6l15 13"/><path d="M9 16v18h22V16"/><path d="M17 34v-9h6v9"/></svg>
-          <div><h3><a class="stretch" href="<?= e(base_url('cleaning-service')) ?>">General Cleaning</a></h3><p>Reliable and hygienic cleaning for homes and workplaces.</p></div>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </article>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -223,31 +232,30 @@ include __DIR__ . '/app/partials/header.php';
     <div class="section-header">
       <div class="section-header__main">
         <p class="eyebrow">How We Work</p>
-        <h2>Inspect, plan, treat, prevent</h2>
+        <h2><?= e($howWeWork['heading'] ?? 'Inspect, plan, treat, prevent') ?></h2>
       </div>
     </div>
     <div class="how-we-work__grid">
       <figure class="how-we-work__figure">
         <div data-hairline-mount="skitter"></div>
-        <figcaption>What a pest does when we show up.</figcaption>
+        <figcaption><?= e($howWeWork['body'] ?? 'What a pest does when we show up.') ?></figcaption>
       </figure>
       <div class="how-we-work__list">
+        <?php
+          $stepsDefault = [
+              ['title' => 'Inspect', 'body' => 'We visit your space and check for signs of pests, entry points, and risk areas.'],
+              ['title' => 'Plan', 'body' => 'We explain what we found and give you a clear plan and price.'],
+              ['title' => 'Treat', 'body' => 'Our trained team carries out the treatment with safe, targeted methods.'],
+              ['title' => 'Prevent', 'body' => 'We share simple tips and book a follow-up so the problem does not return.'],
+          ];
+          $steps = ($howWeWork['extra'] ?? []) ?: $stepsDefault;
+        ?>
+        <?php foreach ($steps as $i => $step): ?>
         <div class="how-we-work__step">
-          <span class="how-we-work__num">01</span>
-          <div><h3>Inspect</h3><p>We visit your space and check for signs of pests, entry points, and risk areas.</p></div>
+          <span class="how-we-work__num"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+          <div><h3><?= e($step['title']) ?></h3><p><?= e($step['body']) ?></p></div>
         </div>
-        <div class="how-we-work__step">
-          <span class="how-we-work__num">02</span>
-          <div><h3>Plan</h3><p>We explain what we found and give you a clear plan and price.</p></div>
-        </div>
-        <div class="how-we-work__step">
-          <span class="how-we-work__num">03</span>
-          <div><h3>Treat</h3><p>Our trained team carries out the treatment with safe, targeted methods.</p></div>
-        </div>
-        <div class="how-we-work__step">
-          <span class="how-we-work__num">04</span>
-          <div><h3>Prevent</h3><p>We share simple tips and book a follow-up so the problem does not return.</p></div>
-        </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </div>
@@ -390,8 +398,8 @@ include __DIR__ . '/app/partials/header.php';
   <div class="container quote-section__grid">
     <div class="quote-section__copy">
       <p class="eyebrow">Get In Touch</p>
-      <h2>Request a Free Site Inspection</h2>
-      <p>Tell us about your space and we'll get back to you with a clear quote.</p>
+      <h2><?= e($ctaInspection['heading'] ?? 'Request a Free Site Inspection') ?></h2>
+      <p><?= e($ctaInspection['body'] ?? "Tell us about your space and we'll get back to you with a clear quote.") ?></p>
       <p class="quote-section__callline">Call us anytime: <a href="<?= e(tel_url()) ?>"><?= e(setting('phone_chattogram_2')) ?></a></p>
 
       <div class="quote-section__whatsapp-card">
@@ -414,10 +422,10 @@ include __DIR__ . '/app/partials/header.php';
 
 <section class="section final-cta">
   <div class="container final-cta__inner">
-    <h2>Ready for a pest-free, spotless space?</h2>
+    <h2><?= e($finalCta['heading'] ?? 'Ready for a pest-free, spotless space?') ?></h2>
     <div class="final-cta__actions">
-      <a class="btn btn--primary" href="#inspection">Get a free quote</a>
-      <a class="btn btn--whatsapp" href="<?= e(whatsapp_url()) ?>" target="_blank" rel="noopener">WhatsApp us</a>
+      <a class="btn btn--primary" href="#inspection"><?= e($finalCtaExtra['btn_primary'] ?? 'Get a free quote') ?></a>
+      <a class="btn btn--whatsapp" href="<?= e(whatsapp_url()) ?>" target="_blank" rel="noopener"><?= e($finalCtaExtra['btn_whatsapp'] ?? 'WhatsApp us') ?></a>
     </div>
   </div>
 </section>

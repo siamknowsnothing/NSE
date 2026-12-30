@@ -7,6 +7,8 @@ $metaDescription = 'How NS Ecological Services collects, uses and stores the inf
 $currentPage = 'privacy';
 $ga4Id = effective_ga4_id();
 
+[$pageTitle, $metaDescription, $ogImage] = seo_override('privacy', $pageTitle, $metaDescription, $ogImage ?? null);
+
 include __DIR__ . '/app/partials/header.php';
 
 $crumbs = [['Home', '/'], ['Privacy Policy', '']];

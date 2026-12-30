@@ -9,16 +9,16 @@ if (!$service) {
     exit;
 }
 
-$pageTitle = 'Pest Control in Bangladesh | NS Ecological Services';
-$metaDescription = $service['summary'];
+$pageTitle = $service['meta_title'] ?: 'Pest Control in Bangladesh | NS Ecological Services';
+$metaDescription = $service['meta_description'] ?: $service['summary'];
 $currentPage = 'pest-control';
 $whatsappSuffix = 'pest control';
 
 $treatments = get_treatments();
 $faqs = get_faqs_for_service((int) $service['id']);
 $canonicalPath = 'pest-control';
-if ($service['hero_image_path'] || $service['image_path']) {
-    $ogImage = $service['hero_image_path'] ?: $service['image_path'];
+if ($service['og_image_path'] || $service['hero_image_path'] || $service['image_path']) {
+    $ogImage = $service['og_image_path'] ?: ($service['hero_image_path'] ?: $service['image_path']);
 }
 
 include __DIR__ . '/app/partials/header.php';

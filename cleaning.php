@@ -9,16 +9,16 @@ if (!$service) {
     exit;
 }
 
-$pageTitle = 'Professional Cleaning Services in Bangladesh | NS Ecological Services';
-$metaDescription = $service['summary'];
+$pageTitle = $service['meta_title'] ?: 'Professional Cleaning Services in Bangladesh | NS Ecological Services';
+$metaDescription = $service['meta_description'] ?: $service['summary'];
 $currentPage = 'cleaning-service';
 $whatsappSuffix = 'cleaning service';
 
 $subServices = get_services_by_category('cleaning', 'cleaning-service');
 $faqs = get_faqs_for_service((int) $service['id']);
 $canonicalPath = 'cleaning-service';
-if ($service['image_path']) {
-    $ogImage = $service['image_path'];
+if ($service['og_image_path'] || $service['image_path']) {
+    $ogImage = $service['og_image_path'] ?: $service['image_path'];
 }
 
 include __DIR__ . '/app/partials/header.php';

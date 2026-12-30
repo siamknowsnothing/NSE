@@ -6,6 +6,8 @@ $pageTitle = 'Pest Treatments | NS Ecological Services';
 $metaDescription = 'Every pest treatment we offer, from cockroaches and termites to fumigation, with signs, risks and how we treat each one.';
 $currentPage = 'treatments';
 
+[$pageTitle, $metaDescription, $ogImage] = seo_override('treatments', $pageTitle, $metaDescription, $ogImage ?? null);
+
 $treatments = get_treatments();
 $canonicalPath = 'treatments';
 

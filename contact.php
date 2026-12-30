@@ -6,6 +6,8 @@ $pageTitle = 'Contact Us | NS Ecological Services';
 $metaDescription = "Contact NS Ecological Services — offices in Chattogram and Dhaka, phone, WhatsApp and email.";
 $currentPage = 'contact';
 
+[$pageTitle, $metaDescription, $ogImage] = seo_override('contact', $pageTitle, $metaDescription, $ogImage ?? null);
+
 include __DIR__ . '/app/partials/header.php';
 
 $crumbs = [['Home', '/'], ['Contact', '']];

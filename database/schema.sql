@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS treatments (
   safety_note TEXT NULL,
   icon_path VARCHAR(255) NULL,
   whatsapp_prefill VARCHAR(255) NULL,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL,
   sort_order INT NOT NULL DEFAULT 0,
   published TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -64,8 +67,23 @@ CREATE TABLE IF NOT EXISTS services (
   description TEXT NULL,
   image_path VARCHAR(255) NULL,
   hero_image_path VARCHAR(255) NULL,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL,
   sort_order INT NOT NULL DEFAULT 0,
   published TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Per-page SEO for pages with no row of their own (home, about, contact, company-profile,
+-- the treatments index, privacy). Pest control / cleaning service and individual treatments
+-- carry their own meta_title/meta_description/og_image_path columns instead (above, and below
+-- on treatments), since they already have a row per page.
+CREATE TABLE IF NOT EXISTS page_seo (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  page_slug VARCHAR(50) NOT NULL UNIQUE,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS faqs (

@@ -60,6 +60,7 @@ $adminTab = $page;
 include __DIR__ . '/../app/partials/admin-header.php';
 ?>
 <h1><?= ucfirst(e($page)) ?> page sections</h1>
+<p><a href="<?= e(base_url($page === 'home' ? '/' : $page)) ?>" target="_blank" rel="noopener">View on site &rarr;</a></p>
 <?php if ($message): ?><p class="admin-flash"><?= e($message) ?></p><?php endif; ?>
 
 <?php foreach ($sections as $section): ?>

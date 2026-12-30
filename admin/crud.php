@@ -14,6 +14,7 @@ $tables = [
         'order' => 'sort_order ASC',
         'listCols' => ['name_en' => 'Name', 'name_bn' => 'Bangla', 'published' => 'Shown'],
         'hasFaqs' => true,
+        'publicUrl' => static fn(array $row): string => base_url('treatments/' . $row['slug']),
         'fields' => [
             'name_en' => ['label' => 'Name (English)', 'type' => 'text', 'required' => true],
             'name_bn' => ['label' => 'Name (Bangla)', 'type' => 'text'],
@@ -25,6 +26,9 @@ $tables = [
             'safety_note' => ['label' => 'Safety note', 'type' => 'textarea'],
             'icon_path' => ['label' => 'Photo', 'type' => 'file', 'exts' => ['jpg', 'jpeg', 'png', 'webp']],
             'whatsapp_prefill' => ['label' => 'WhatsApp message suffix (e.g. "cockroach treatment")', 'type' => 'text'],
+            'meta_title' => ['label' => 'SEO: meta title (leave blank to use the treatment name)', 'type' => 'text'],
+            'meta_description' => ['label' => 'SEO: meta description (leave blank to use the summary above)', 'type' => 'textarea'],
+            'og_image_path' => ['label' => 'SEO: share image (leave blank to use the photo above)', 'type' => 'file', 'exts' => ['jpg', 'jpeg', 'png', 'webp']],
             'sort_order' => ['label' => 'Sort order (lower shows first)', 'type' => 'number'],
             'published' => ['label' => 'Published (shown on site)', 'type' => 'checkbox'],
         ],
@@ -35,6 +39,12 @@ $tables = [
         'order' => 'category ASC, sort_order ASC',
         'listCols' => ['name' => 'Name', 'category' => 'Category', 'published' => 'Shown'],
         'hasFaqs' => true,
+        'publicUrl' => static function (array $row): string {
+            if (in_array($row['slug'], ['pest-control', 'cleaning-service'], true)) {
+                return base_url($row['slug']);
+            }
+            return base_url('cleaning-service#' . $row['slug']);
+        },
         'fields' => [
             'category' => ['label' => 'Category', 'type' => 'select', 'options' => ['pest_control' => 'Pest control', 'cleaning' => 'Cleaning'], 'required' => true],
             'name' => ['label' => 'Name', 'type' => 'text', 'required' => true],
@@ -43,6 +53,9 @@ $tables = [
             'description' => ['label' => 'Full page content (pest-control.php / cleaning.php pillar pages only — allowed tags: p, br, strong, em, ul, ol, li, h3, h4, a)', 'type' => 'richtext'],
             'image_path' => ['label' => 'Photo (used in the page body and on Home\'s "Our services" cards)', 'type' => 'file', 'exts' => ['jpg', 'jpeg', 'png', 'webp']],
             'hero_image_path' => ['label' => 'Page banner photo (optional, shown beside the title at the top of the page)', 'type' => 'file', 'exts' => ['jpg', 'jpeg', 'png', 'webp']],
+            'meta_title' => ['label' => 'SEO: meta title (leave blank to use the default page title)', 'type' => 'text'],
+            'meta_description' => ['label' => 'SEO: meta description (leave blank to use the summary above)', 'type' => 'textarea'],
+            'og_image_path' => ['label' => 'SEO: share image (leave blank to use the photo above)', 'type' => 'file', 'exts' => ['jpg', 'jpeg', 'png', 'webp']],
             'sort_order' => ['label' => 'Sort order (lower shows first)', 'type' => 'number'],
             'published' => ['label' => 'Published (shown on site)', 'type' => 'checkbox'],
         ],
@@ -53,6 +66,7 @@ $tables = [
         'order' => 'sort_order ASC',
         'listCols' => ['name' => 'Name', 'published' => 'Shown'],
         'hasFaqs' => false,
+        'publicUrl' => static fn(array $row): string => base_url('company-profile'),
         'fields' => [
             'name' => ['label' => 'Company name', 'type' => 'text', 'required' => true],
             'logo_path' => ['label' => 'Logo (optional)', 'type' => 'file', 'exts' => ['png', 'jpg', 'jpeg', 'webp']],
@@ -66,6 +80,7 @@ $tables = [
         'order' => 'sort_order ASC',
         'listCols' => ['name' => 'Name', 'role_location' => 'Role / location', 'show_on_home' => 'On Home'],
         'hasFaqs' => false,
+        'publicUrl' => static fn(array $row): string => base_url($row['show_on_home'] ? '/' : 'about'),
         'fields' => [
             'name' => ['label' => 'Name (leave blank to show role only)', 'type' => 'text'],
             'role_location' => ['label' => 'Role / location', 'type' => 'text', 'required' => true],
@@ -236,6 +251,9 @@ include __DIR__ . '/../app/partials/admin-header.php';
           <?php endforeach; ?>
           <td class="admin-table__actions">
             <a href="crud.php?table=<?= e($table) ?>&action=edit&id=<?= (int) $item['id'] ?>">Edit</a>
+            <?php if (isset($config['publicUrl'])): ?>
+              <a href="<?= e($config['publicUrl']($item)) ?>" target="_blank" rel="noopener">View on site</a>
+            <?php endif; ?>
             <form method="post" action="crud.php?table=<?= e($table) ?>&action=delete&id=<?= (int) $item['id'] ?>" onsubmit="return confirm('Delete this item?');" style="display:inline">
               <?= csrf_field() ?>
               <button type="submit" class="admin-link-button">Delete</button>
@@ -248,6 +266,9 @@ include __DIR__ . '/../app/partials/admin-header.php';
   </table>
 
 <?php else: // add or edit form ?>
+  <?php if ($action === 'edit' && isset($config['publicUrl'])): ?>
+    <p><a href="<?= e($config['publicUrl']($row)) ?>" target="_blank" rel="noopener">View on site &rarr;</a></p>
+  <?php endif; ?>
   <form method="post" enctype="multipart/form-data" class="admin-form" action="crud.php?table=<?= e($table) ?>&action=<?= e($action) ?><?= $id ? '&id=' . $id : '' ?>">
     <?= csrf_field() ?>
     <?php foreach ($config['fields'] as $name => $meta):

@@ -58,6 +58,9 @@ CREATE TABLE IF NOT EXISTS treatments (
   safety_note TEXT NULL,
   icon_path VARCHAR(255) NULL,
   whatsapp_prefill VARCHAR(255) NULL,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL,
   sort_order INT NOT NULL DEFAULT 0,
   published TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -73,8 +76,23 @@ CREATE TABLE IF NOT EXISTS services (
   description TEXT NULL,
   image_path VARCHAR(255) NULL,
   hero_image_path VARCHAR(255) NULL,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL,
   sort_order INT NOT NULL DEFAULT 0,
   published TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Per-page SEO for pages with no row of their own (home, about, contact, company-profile,
+-- the treatments index, privacy). Pest control / cleaning service and individual treatments
+-- carry their own meta_title/meta_description/og_image_path columns instead, since they
+-- already have a row per page.
+CREATE TABLE IF NOT EXISTS page_seo (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  page_slug VARCHAR(50) NOT NULL UNIQUE,
+  meta_title VARCHAR(255) NULL,
+  meta_description VARCHAR(500) NULL,
+  og_image_path VARCHAR(255) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS faqs (
@@ -143,6 +161,8 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('address_dhaka', 'Plot 21, Akash Plaza (1st Floor), Room 220, Sector 9, Uttara, Dhaka 1230'),
 ('facebook_url', 'https://www.facebook.com/nsecologicalservices/'),
 ('logo_path', 'assets/img/logo-og.webp'),
+('footer_description', 'Professional pest control and industrial cleaning for factories, offices and homes across Bangladesh.'),
+('gsc_verification_code', ''),
 ('favicon_16_path', 'assets/img/favicon-16.png'),
 ('favicon_32_path', 'assets/img/favicon-32.png'),
 ('profile_pdf_path', 'uploads/company-profile.pdf'),
@@ -175,7 +195,9 @@ INSERT INTO settings (`key`, `value`) VALUES
 INSERT INTO pages (page, section_key, heading, subheading, body, image_path, extra_json, sort_order, published) VALUES
 ('home','hero','Cleaner Spaces, Healthier People','Pest Control & Cleaning Services',
  'Professional pest control and industrial cleaning solutions for factories, offices, and homes across Bangladesh.',
- 'assets/img/home-v2/factory-sewing-floor-spraying-lg.webp', NULL, 1, 1),
+ 'assets/img/home-v2/factory-sewing-floor-spraying-lg.webp',
+ '{"cta_primary":"Request a Free Inspection","cta_secondary":"Explore Services","trust_factories_label":"Factories Served","trust_license_label":"Government-\\nApproved Licence","trust_coverage_label":"Dhaka &\\nChattogram"}',
+ 1, 1),
 
 ('home','feature_strip', NULL, NULL, NULL, NULL,
  '[{"heading":"Trained professionals","body":"Skilled, uniformed staff who know the job well."},{"heading":"Safe and effective","body":"Safe products that work, and that protect your people, your goods, and your home."},{"heading":"Fair and clear pricing","body":"No hidden costs. Just honest quotes."}]',
@@ -188,8 +210,10 @@ INSERT INTO pages (page, section_key, heading, subheading, body, image_path, ext
  3, 1),
 
 ('home','services_intro','Our services', NULL,
- 'Pests and dirt can slow down a business. They can hurt your products, your staff, and your name. That is why we offer pest control and cleaning built for factories, offices, and homes. Every space is different, so every plan is made to fit your needs.',
- NULL, NULL, 4, 1),
+ 'We provide reliable, safe and eco-friendly services to keep your spaces clean, healthy and pest-free.',
+ NULL,
+ '[{"title":"Pest Control Services","subtitle":"Safe and effective pest management for long-term protection.","image":"assets/img/home-v2/fogging-sewing-floor-jinnat-apparels-lg.webp","alt":"Technician fogging a garment factory floor","link":"pest-control"},{"title":"Industrial Cleaning","subtitle":"Professional cleaning for factories, offices and large facilities.","image":"assets/img/home-v2/spraying-industrial-dryers-laundry-lg.webp","alt":"Technician treating industrial machinery on a factory floor","link":"cleaning-service#factory-cleaning"},{"title":"General Cleaning","subtitle":"Reliable and hygienic cleaning for homes and workplaces.","image":"assets/img/home-v2/washroom-drain-spraying-lg.webp","alt":"Technician cleaning and treating a washroom","link":"cleaning-service"}]',
+ 4, 1),
 
 ('home','free_quote','Professional pest control and cleaning by experts', NULL,
  'When you choose NS Ecological Services, you get more than a quick spray or a wipe-down. You get trained people who care about the result. We know your time is valuable and your standards are high. Our team uses proven methods and safe products. We can do a one-time deep clean or set up a regular plan. Either way, the work is done properly, on time, and made to fit your space.',
@@ -223,7 +247,24 @@ INSERT INTO pages (page, section_key, heading, subheading, body, image_path, ext
 
 ('home','faq','Frequently asked questions', NULL, NULL, NULL,
  '[{"question":"Is your treatment safe for workers, children and pets?","answer":"Yes. We use products that are safe for people, pets and food areas, and our team tells you what to clear or prepare before each visit."},{"question":"Do you work after factory shifts?","answer":"Yes. We offer flexible timing, including evenings, weekends and after-shift visits, so treatment does not interrupt your production."},{"question":"Which areas do you cover?","answer":"We serve factories, offices and homes across Bangladesh, with our own offices in Dhaka and Chattogram."},{"question":"Do you give a quote before starting?","answer":"Yes. Every job starts with a free inspection and you get a clear quote before any work begins."},{"question":"Do you come back if pests return?","answer":"Yes. If the problem comes back, so do we — follow-up visits are part of how we work."}]',
- 11, 1);
+ 11, 1),
+
+('home', 'how_we_work', 'Inspect, plan, treat, prevent', NULL,
+ 'What a pest does when we show up.', NULL,
+ '[{"title":"Inspect","body":"We visit your space and check for signs of pests, entry points, and risk areas."},{"title":"Plan","body":"We explain what we found and give you a clear plan and price."},{"title":"Treat","body":"Our trained team carries out the treatment with safe, targeted methods."},{"title":"Prevent","body":"We share simple tips and book a follow-up so the problem does not return."}]',
+ 12, 1),
+
+('home', 'cta_inspection', 'Request a Free Site Inspection', NULL,
+ 'Tell us about your space and we''ll get back to you with a clear quote.', NULL, NULL,
+ 13, 1),
+
+('home', 'final_cta', 'Ready for a pest-free, spotless space?', NULL, NULL, NULL,
+ '{"btn_primary":"Get a free quote","btn_whatsapp":"WhatsApp us"}',
+ 14, 1);
+
+-- ============== PAGE SEO (home/about/contact/company-profile/treatments index/privacy) ==============
+INSERT INTO page_seo (page_slug) VALUES
+('home'), ('about'), ('contact'), ('company-profile'), ('treatments'), ('privacy');
 
 -- ============== ABOUT PAGE SECTIONS ==============
 INSERT INTO pages (page, section_key, heading, subheading, body, image_path, extra_json, sort_order, published) VALUES

@@ -12,6 +12,8 @@ $team = get_page_section('about', 'team');
 $promise = get_page_section('about', 'promise');
 $metaDescription = 'Why NS Ecological Services exists: to fix pest problems at the root, not just spray and leave. Trained teams, safe products, serving Dhaka and Chattogram.';
 
+[$pageTitle, $metaDescription, $ogImage] = seo_override('about', $pageTitle, $metaDescription, $ogImage ?? null);
+
 $reviews = get_reviews();
 
 include __DIR__ . '/app/partials/header.php';

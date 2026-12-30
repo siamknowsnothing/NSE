@@ -30,8 +30,10 @@ $fields = [
     'badge_coverage_text' => ['label' => 'Company Profile badge 3 (e.g. "Dhaka & Chattogram")', 'type' => 'text'],
     'proprietor_message' => ['label' => 'Proprietor message (Company Profile page — REPLACE this placeholder with the proprietor\'s own words)', 'type' => 'textarea'],
     'ga4_measurement_id' => ['label' => 'Google Analytics 4 Measurement ID (e.g. G-XXXXXXX — leave blank to disable analytics)', 'type' => 'text'],
+    'gsc_verification_code' => ['label' => 'Google Search Console verification code (the "content" value Google gives you — leave blank if not verifying)', 'type' => 'text'],
     'office_hours_text' => ['label' => 'Office hours (leave blank to hide, e.g. "Sat–Thu, 9am–6pm")', 'type' => 'text'],
     'hero_media_type' => ['label' => 'Home hero media', 'type' => 'select', 'options' => ['photo' => 'Photo', 'video' => 'Video']],
+    'footer_description' => ['label' => 'Footer description (under the logo)', 'type' => 'textarea'],
 ];
 $fileFields = [
     'logo_path' => ['label' => 'Logo', 'exts' => ['png', 'jpg', 'jpeg', 'webp']],
