@@ -34,17 +34,8 @@ img{display:block;max-width:100%}
 .hdr{position:sticky;top:0;z-index:50;background:rgba(244,249,254,.92);backdrop-filter:saturate(1.4) blur(8px);transition:box-shadow .2s}
 .hdr.scrolled{box-shadow:0 1px 0 var(--line),0 6px 20px rgba(11,42,74,.06)}
 .hdr .wrap{display:flex;align-items:center;gap:24px;height:80px;max-width:1440px;padding:0 54px}
-@media (min-width:900px){.hdr .wrap{height:100px}.mnav.open{inset:100px 0 0}}
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto;flex:none;white-space:nowrap}
 .brand img{width:76px;height:auto}
-.brand img.brand-logo-full{display:block;width:auto;height:84px;object-fit:contain}
-.brand img.brand-logo-mark{display:none}
-.brand-text{display:none}
-@media (max-width:899px){
-  .brand img.brand-logo-full{display:none}
-  .brand img.brand-logo-mark{display:block}
-  .brand-text{display:block}
-}
 .brand b{display:block;font-weight:600;font-size:26px;letter-spacing:-.01em;line-height:1.1}
 .brand small{display:block;font-size:16px;color:var(--navy-80);margin-top:3px}
 .nav{display:flex;gap:clamp(22px,2.8vw,44px);align-items:center}
@@ -184,9 +175,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
 <header class="hdr" id="hdr">
   <div class="wrap">
     <a class="brand" href="/" aria-label="NS Ecological Services, home">
-      <img class="brand-logo-full" src="img/logo-full.png" alt="NS Ecological Services" width="88" height="84">
-      <img class="brand-logo-mark" src="img/logo.png" alt="" width="76" height="53">
-      <span class="brand-text"><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
+      <img src="img/logo.png" alt="" width="76" height="71">
+      <span><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a class="on" href="/" aria-current="page">Home</a>

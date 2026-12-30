@@ -73,9 +73,8 @@ $ogImage = $ogImage ?? (setting('logo_full_path') ?: setting('logo_path'));
 <header class="hdr" id="hdr">
   <div class="wrap">
     <a class="brand" href="<?= e(base_url('/')) ?>" aria-label="NS Ecological Services, home">
-      <img class="brand-logo-full" src="<?= e(base_url(setting('logo_full_path', 'assets/img/brand/logo-full.png'))) ?>" alt="NS Ecological Services" width="88" height="84">
-      <img class="brand-logo-mark" src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="" width="76" height="53">
-      <span class="brand-text"><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
+      <img src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="" width="76" height="53">
+      <span><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a class="<?= $currentPage === 'home' ? 'on' : '' ?>" href="<?= e(base_url('/')) ?>" aria-current="<?= $currentPage === 'home' ? 'page' : 'false' ?>">Home</a>
@@ -130,8 +129,7 @@ $ogImage = $ogImage ?? (setting('logo_full_path') ?: setting('logo_path'));
 <header class="site-header" id="siteHeader">
   <div class="container site-header__inner">
     <a class="site-header__brand" href="<?= e(base_url('/')) ?>">
-      <img class="site-header__brand-logo-full" src="<?= e(base_url(setting('logo_full_path', 'assets/img/brand/logo-full.png'))) ?>" alt="NS Ecological Services" width="88" height="84">
-      <img class="site-header__brand-logo-mark" src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="NS Ecological Services logo" width="63" height="44">
+      <img src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="NS Ecological Services logo" width="63" height="44">
       <span class="site-header__brand-text">
         <span class="site-header__brand-name">NS Ecological Services</span>
         <span class="site-header__brand-tag">Pest Control &amp; Cleaning Solutions</span>
