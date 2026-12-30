@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="admin-auth-page">
 <main class="admin-auth-card">
   <a class="admin-auth-card__back" href="<?= e(base_url('/')) ?>">&larr; Back to site</a>
-  <img class="admin-auth-card__logo" src="<?= e(base_url('assets/img/logo-icon.webp')) ?>" width="48" height="48" alt="NS Ecological Services">
+  <img class="admin-auth-card__logo" src="<?= e(base_url(setting('logo_full_path', 'assets/img/brand/logo-full.png'))) ?>" width="50" height="48" alt="NS Ecological Services">
   <h1>Admin login</h1>
   <?php if (!empty($_GET['installed'])): ?><p class="admin-form-success">Admin account created — log in below.</p><?php endif; ?>
   <?php if ($error): ?><p class="admin-form-error"><?= e($error) ?></p><?php endif; ?>

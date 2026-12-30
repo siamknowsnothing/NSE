@@ -36,7 +36,9 @@ $fields = [
     'footer_description' => ['label' => 'Footer description (under the logo)', 'type' => 'textarea'],
 ];
 $fileFields = [
-    'logo_path' => ['label' => 'Logo', 'exts' => ['png', 'jpg', 'jpeg', 'webp']],
+    'logo_mark_path' => ['label' => 'Logo — mark only (header, next to the business name)', 'exts' => ['png', 'webp']],
+    'logo_full_path' => ['label' => 'Logo — full (footer, admin login, search engines, default share image)', 'exts' => ['png', 'webp']],
+    'logo_path' => ['label' => 'Logo (legacy — only used if the two logos above are not set)', 'exts' => ['png', 'jpg', 'jpeg', 'webp']],
     'favicon_16_path' => ['label' => 'Favicon 16x16', 'exts' => ['png']],
     'favicon_32_path' => ['label' => 'Favicon 32x32', 'exts' => ['png']],
     'profile_pdf_path' => ['label' => 'Company Profile PDF', 'exts' => ['pdf']],

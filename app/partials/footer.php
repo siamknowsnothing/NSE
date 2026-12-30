@@ -9,10 +9,10 @@
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
       <div class="site-footer__brand-row">
-        <img src="<?= e(base_url('assets/img/logo-icon.webp')) ?>" alt="" width="40" height="40">
+        <img src="<?= e(base_url(setting('logo_full_path', 'assets/img/brand/logo-full.png'))) ?>" alt="NS Ecological Services" width="42" height="40">
         <span>NS Ecological Services</span>
       </div>
-      <p class="site-footer__desc">Professional pest control and industrial cleaning for factories, offices and homes across Bangladesh.</p>
+      <p class="site-footer__desc"><?= e(setting('footer_description')) ?></p>
       <p class="site-footer__license"><?= e(setting('trade_license_text')) ?></p>
     </div>
 

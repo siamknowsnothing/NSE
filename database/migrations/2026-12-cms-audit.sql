@@ -1,11 +1,14 @@
 -- CMS completeness audit: makes the remaining hardcoded homepage text and per-page/service/
 -- treatment SEO fields all admin-editable, without touching any .nsv2 CSS/layout or deleting
--- existing data. Safe to re-run (every statement is guarded).
+-- existing data. Also adds the new mark/full logo settings keys. Safe to re-run (every
+-- statement is guarded).
 
 -- ============== New settings keys ==============
 INSERT IGNORE INTO settings (`key`, `value`) VALUES
 ('gsc_verification_code', ''),
-('footer_description', 'Professional pest control and industrial cleaning for factories, offices and homes across Bangladesh.');
+('footer_description', 'Professional pest control and industrial cleaning for factories, offices and homes across Bangladesh.'),
+('logo_mark_path', 'assets/img/brand/logo-mark.png'),
+('logo_full_path', 'assets/img/brand/logo-full.png');
 
 -- ============== Per-page SEO (home/about/contact/company-profile/treatments index/privacy) ==============
 CREATE TABLE IF NOT EXISTS page_seo (

@@ -18,6 +18,8 @@ INSERT INTO settings (`key`, `value`) VALUES
 ('address_dhaka', 'Plot 21, Akash Plaza (1st Floor), Room 220, Sector 9, Uttara, Dhaka 1230'),
 ('facebook_url', 'https://www.facebook.com/nsecologicalservices/'),
 ('logo_path', 'assets/img/logo-og.webp'),
+('logo_mark_path', 'assets/img/brand/logo-mark.png'),
+('logo_full_path', 'assets/img/brand/logo-full.png'),
 ('footer_description', 'Professional pest control and industrial cleaning for factories, offices and homes across Bangladesh.'),
 ('gsc_verification_code', ''),
 ('favicon_16_path', 'assets/img/favicon-16.png'),

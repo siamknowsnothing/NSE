@@ -123,6 +123,7 @@ function organization_schema(): array
         '@id' => $orgId,
         'name' => 'NS Ecological Services',
         'url' => base_url('/'),
+        'logo' => base_url(setting('logo_full_path') ?: setting('logo_path')),
         'image' => base_url(setting('logo_path')),
         'telephone' => setting('phone_call'),
         'email' => setting('email_contact'),

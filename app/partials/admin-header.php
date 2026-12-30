@@ -10,6 +10,7 @@ $tabs = [
     'clients' => ['label' => 'Clients', 'href' => 'crud.php?table=clients'],
     'reviews' => ['label' => 'Reviews', 'href' => 'crud.php?table=reviews'],
     'about' => ['label' => 'About', 'href' => 'pages.php?page=about'],
+    'seo' => ['label' => 'SEO', 'href' => 'seo.php'],
     'inbox' => ['label' => 'Inbox', 'href' => 'inbox.php'],
 ];
 $unreadCount = (int) db()->query("SELECT COUNT(*) FROM leads WHERE status = 'new'")->fetchColumn();
@@ -26,7 +27,7 @@ $unreadCount = (int) db()->query("SELECT COUNT(*) FROM leads WHERE status = 'new
 <body class="admin-body">
 <div class="admin-shell">
   <aside class="admin-sidebar">
-    <div class="admin-sidebar__brand"><img src="<?= e(base_url('assets/img/logo-icon.webp')) ?>" width="22" height="22" alt="" loading="lazy"> NSE Admin</div>
+    <div class="admin-sidebar__brand"><img src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" width="31" height="22" alt="" loading="lazy"> NSE Admin</div>
     <nav>
       <?php foreach ($tabs as $key => $tab): ?>
         <a href="<?= e($tab['href']) ?>" class="<?= $adminTab === $key ? 'is-active' : '' ?>">

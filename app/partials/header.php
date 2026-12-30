@@ -29,9 +29,10 @@ if (is_preview_mode()) {
 <?php
 $canonicalPath = $canonicalPath ?? (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $canonicalUrl = base_url(ltrim($canonicalPath, '/'));
-$ogImage = $ogImage ?? setting('logo_path');
+$ogImage = $ogImage ?? (setting('logo_full_path') ?: setting('logo_path'));
 ?>
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
+<?php if (setting('gsc_verification_code')): ?><meta name="google-site-verification" content="<?= e(setting('gsc_verification_code')) ?>"><?php endif; ?>
 <?php if (!empty($preloadImage)): ?><link rel="preload" as="image" href="<?= e(base_url($preloadImage)) ?>" fetchpriority="high"><?php endif; ?>
 <meta property="og:site_name" content="NS Ecological Services">
 <meta property="og:type" content="website">
@@ -72,7 +73,7 @@ $ogImage = $ogImage ?? setting('logo_path');
 <header class="hdr" id="hdr">
   <div class="wrap">
     <a class="brand" href="<?= e(base_url('/')) ?>" aria-label="NS Ecological Services, home">
-      <img src="<?= e(base_url('assets/img/home-v2/logo-header.png')) ?>" alt="" width="76" height="71">
+      <img src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="" width="76" height="53">
       <span><b>NS Ecological Services</b><small>Pest Control &amp; Cleaning Solutions</small></span>
     </a>
     <nav class="nav" aria-label="Main">
@@ -128,7 +129,7 @@ $ogImage = $ogImage ?? setting('logo_path');
 <header class="site-header" id="siteHeader">
   <div class="container site-header__inner">
     <a class="site-header__brand" href="<?= e(base_url('/')) ?>">
-      <img src="<?= e(base_url('assets/img/logo-icon.webp')) ?>" alt="NS Ecological Services logo" width="44" height="44">
+      <img src="<?= e(base_url(setting('logo_mark_path', 'assets/img/brand/logo-mark.png'))) ?>" alt="NS Ecological Services logo" width="63" height="44">
       <span class="site-header__brand-text">
         <span class="site-header__brand-name">NS Ecological Services</span>
         <span class="site-header__brand-tag">Pest Control &amp; Cleaning Solutions</span>
