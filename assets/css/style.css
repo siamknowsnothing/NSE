@@ -121,7 +121,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .site-header.is-scrolled { border-color: var(--border); box-shadow: 0 4px 16px rgba(8,44,76,.06); }
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 16px; }
 .site-header__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.site-header__brand img { border-radius: 6px; flex-shrink: 0; }
+.site-header__brand img { border-radius: 6px; flex-shrink: 0; object-fit: contain; }
 .site-header__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .site-header__brand-name { font-family: var(--font-en); font-weight: 800; letter-spacing: -.01em; color: var(--navy); font-size: 1.15rem; }
 .site-header__brand-tag { font-size: .72rem; color: var(--ink-soft); font-weight: 500; }
