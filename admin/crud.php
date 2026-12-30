@@ -291,7 +291,7 @@ include __DIR__ . '/../app/partials/admin-header.php';
             <?php if (!empty($value)): ?>
               <p class="admin-form__current"><img src="<?= e(base_url((string) $value)) ?>" alt="" style="max-width:120px"></p>
             <?php endif; ?>
-            <input type="file" name="<?= e($name) ?>" accept="<?= e(implode(',', array_map(fn($ext) => '.' . $ext, $meta['exts']))) ?>">
+            <input id="f-<?= e($name) ?>" type="file" name="<?= e($name) ?>" accept="<?= e(implode(',', array_map(fn($ext) => '.' . $ext, $meta['exts']))) ?>">
           <?php else: ?>
             <input id="f-<?= e($name) ?>" type="<?= $meta['type'] === 'number' ? 'number' : 'text' ?>" name="<?= e($name) ?>" value="<?= e((string) $value) ?>" <?= !empty($meta['required']) ? 'required' : '' ?>>
           <?php endif; ?>
@@ -302,15 +302,19 @@ include __DIR__ . '/../app/partials/admin-header.php';
     <?php if ($config['hasFaqs']): ?>
       <h2>FAQs</h2>
       <div id="faq-rows">
-        <?php foreach ($faqs as $faq): ?>
+        <?php foreach ($faqs as $i => $faq): ?>
           <div class="admin-faq-row">
-            <input type="text" name="faq_question[]" placeholder="Question" value="<?= e($faq['question']) ?>">
-            <textarea name="faq_answer[]" placeholder="Answer" rows="2"><?= e($faq['answer']) ?></textarea>
+            <label class="sr-only" for="faq-q-<?= $i ?>">FAQ question</label>
+            <input id="faq-q-<?= $i ?>" type="text" name="faq_question[]" placeholder="Question" value="<?= e($faq['question']) ?>">
+            <label class="sr-only" for="faq-a-<?= $i ?>">FAQ answer</label>
+            <textarea id="faq-a-<?= $i ?>" name="faq_answer[]" placeholder="Answer" rows="2"><?= e($faq['answer']) ?></textarea>
           </div>
         <?php endforeach; ?>
         <div class="admin-faq-row">
-          <input type="text" name="faq_question[]" placeholder="Question">
-          <textarea name="faq_answer[]" placeholder="Answer" rows="2"></textarea>
+          <label class="sr-only" for="faq-q-new">FAQ question</label>
+          <input id="faq-q-new" type="text" name="faq_question[]" placeholder="Question">
+          <label class="sr-only" for="faq-a-new">FAQ answer</label>
+          <textarea id="faq-a-new" name="faq_answer[]" placeholder="Answer" rows="2"></textarea>
         </div>
       </div>
       <button type="button" id="add-faq-row" class="btn btn--ghost btn--small">+ Add FAQ</button>

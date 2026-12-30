@@ -194,7 +194,7 @@ include __DIR__ . '/app/partials/header.php';
 <section class="section why-us">
   <div class="container why-us__grid">
     <div class="why-us__photo">
-      <img src="<?= e(base_url('assets/img/work/equipment-team-lg.webp')) ?>" alt="Two NS Ecological Services technicians with their full pest control equipment kit" loading="lazy">
+      <img src="<?= e(base_url('assets/img/work/equipment-team-lg.webp')) ?>" width="1200" height="1600" alt="Two NS Ecological Services technicians with their full pest control equipment kit" loading="lazy">
     </div>
     <div>
       <p class="eyebrow">Why Choose Us</p>
@@ -346,7 +346,7 @@ include __DIR__ . '/app/partials/header.php';
 <section class="section about-teaser">
   <div class="container about-teaser__grid">
     <div class="why-us__photo why-us__photo--wide">
-      <img src="<?= e(base_url('assets/img/work/team-group-lg.webp')) ?>" alt="The NS Ecological Services team on site at a garment factory client" loading="lazy">
+      <img src="<?= e(base_url('assets/img/work/team-group-lg.webp')) ?>" width="1600" height="1200" alt="The NS Ecological Services team on site at a garment factory client" loading="lazy">
     </div>
     <div>
       <p class="eyebrow">About Us</p>

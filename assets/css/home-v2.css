@@ -15,6 +15,7 @@
 .nsv2{
   --navy:#0B2A4A; --navy-80:#1D3550; --blue:#0F4C81;
   --green:#1E8E3E;
+  --green-aa:#188038; /* --green text/on-white or white-on-fill is ~4.21:1, fails WCAG AA 4.5:1; this is ~5:1 (same value already used site-wide for --whatsapp) */
   --green-bright:#16A34A; --lime:#86EFAC; --mint:#E6F4EA;
   --sky:#EAF4FD; --sky-2:#F4F9FE; --teal:#0F5560; --line:#D5E3EF;
   --serif:"NSV2 DM Serif Display",Georgia,serif;
@@ -39,7 +40,7 @@
 .nsv2 .brand small{display:block;font-size:16px;color:var(--navy-80);margin-top:3px}
 .nsv2 .nav{display:flex;gap:clamp(22px,2.8vw,44px);align-items:center}
 .nsv2 .nav a{font-size:18px;font-weight:500;padding:8px 0;position:relative;white-space:nowrap}
-.nsv2 .nav a.on{color:var(--green)}
+.nsv2 .nav a.on{color:var(--green-aa)}
 .nsv2 .nav a.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:2px;background:var(--green-bright)}
 .nsv2 .nav .dd::after{content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
 .nsv2 .hbtns{display:flex;gap:16px;margin-left:16px}
@@ -48,7 +49,7 @@
 .nsv2 .btn:active{transform:translateY(1px)}
 .nsv2 .btn-out{border-color:var(--green);color:var(--navy);background:#fff}
 .nsv2 .btn-out:hover{background:var(--mint)}
-.nsv2 .btn-fill{background:var(--green);color:#fff}
+.nsv2 .btn-fill{background:var(--green-aa);color:#fff}
 .nsv2 .btn-fill:hover{background:#17773A;box-shadow:0 6px 16px rgba(30,142,62,.25)}
 
 /* ---------- Hero ---------- */

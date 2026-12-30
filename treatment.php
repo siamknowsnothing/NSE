@@ -30,7 +30,10 @@ $serviceSchema = [
     'name' => $treatment['name_en'],
     'description' => $treatment['summary'],
     'provider' => ['@id' => base_url('/') . '#organization'],
-    'areaServed' => ['Dhaka', 'Chattogram'],
+    'areaServed' => [
+        ['@type' => 'City', 'name' => 'Dhaka'],
+        ['@type' => 'City', 'name' => 'Chattogram'],
+    ],
 ];
 echo '<script type="application/ld+json">' . json_encode($serviceSchema, JSON_UNESCAPED_SLASHES) . '</script>';
 

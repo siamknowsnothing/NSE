@@ -29,7 +29,10 @@ echo '<script type="application/ld+json">' . json_encode([
     'name' => $service['name'],
     'description' => $service['summary'],
     'provider' => ['@id' => base_url('/') . '#organization'],
-    'areaServed' => ['Dhaka', 'Chattogram'],
+    'areaServed' => [
+        ['@type' => 'City', 'name' => 'Dhaka'],
+        ['@type' => 'City', 'name' => 'Chattogram'],
+    ],
 ], JSON_UNESCAPED_SLASHES) . '</script>';
 
 $crumbs = [['Home', '/'], ['Cleaning service', '']];

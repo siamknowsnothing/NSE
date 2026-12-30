@@ -11,7 +11,9 @@
       <a href="<?= e(base_url('/')) ?>" class="site-footer__logo-card" aria-label="NS Ecological Services home">
         <img src="<?= e(base_url(setting('logo_full_path', 'assets/img/brand/logo-full.png'))) ?>" alt="NS Ecological Services" width="150" height="143">
       </a>
-      <p class="site-footer__desc"><?= e(setting('footer_description')) ?></p>
+      <?php if ($footerDesc = trim((string) setting('footer_description'))): ?>
+        <p class="site-footer__desc"><?= e($footerDesc) ?></p>
+      <?php endif; ?>
       <p class="site-footer__license"><?= e(setting('trade_license_text')) ?></p>
     </div>
 

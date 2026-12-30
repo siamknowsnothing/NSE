@@ -56,6 +56,8 @@ body.admin-body { margin: 0; font-family: 'Inter', system-ui, sans-serif; backgr
 .admin-faq-row { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-bottom: 10px; }
 .admin-faq-row input, .admin-faq-row textarea { padding: 8px 10px; border: 1px solid var(--nse-border); border-radius: 8px; font: inherit; }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
 .admin-flash { background: #E7F6E9; border: 1px solid var(--nse-leaf); color: #1D5A20; padding: 10px 16px; border-radius: 8px; }
 .admin-flash--error { background: #FBE9E7; border-color: #E85C4A; color: #8E2B20; }
 .admin-link-button { background: none; border: none; color: #B23A2E; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }

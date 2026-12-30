@@ -245,7 +245,7 @@ echo '<script type="application/ld+json">' . json_encode(breadcrumb_schema($crum
     <div class="clients-grid" id="clientsGrid">
       <?php if ($featuredClient): ?>
         <div class="client-card client-card--featured" data-client-name="<?= e(mb_strtolower($featuredClient['name'])) ?>">
-          <img src="<?= e(base_url('assets/img/work/sewing-floor-fogging-md.webp')) ?>" alt="" aria-hidden="true">
+          <img src="<?= e(base_url('assets/img/work/sewing-floor-fogging-md.webp')) ?>" width="800" height="600" alt="" aria-hidden="true">
           <span><?= e($featuredClient['name']) ?></span>
           <small>Featured client</small>
         </div>
