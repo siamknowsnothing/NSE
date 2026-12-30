@@ -540,8 +540,9 @@ h1, h2, h3, h4, section[id], [id] { scroll-margin-top: calc(var(--header-h) + 16
 .site-footer__inner { display: grid; gap: 28px; grid-template-columns: 1fr; padding: 44px 20px 24px; }
 @media (min-width: 760px) { .site-footer__inner { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 .site-footer__brand { display: flex; flex-direction: column; gap: 10px; }
-.site-footer__brand-row { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 600; color: #fff; font-size: 1.05rem; }
-.site-footer__brand img { filter: brightness(0) invert(1); opacity: .92; }
+.site-footer__logo-card { display: inline-flex; align-self: flex-start; background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 6px; }
+.site-footer__logo-card img { display: block; width: 130px; height: auto; }
+@media (min-width: 760px) { .site-footer__logo-card img { width: 150px; } }
 .site-footer__desc { font-size: .88rem; color: #AEC2D1; max-width: 320px; }
 .site-footer__license { font-size: .78rem; color: #8FA7B8; font-weight: 400; }
 .site-footer h2 { font-family: var(--font-en); color: #fff; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; font-weight: 700; }
