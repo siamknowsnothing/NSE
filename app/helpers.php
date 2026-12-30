@@ -254,6 +254,28 @@ function seo_override(string $pageSlug, string $title, string $description, ?str
     return [$title, $description, $ogImage];
 }
 
+/**
+ * Resolves the social-share (og:image / twitter:image) for a page. Falls
+ * back to the sitewide branded default whenever nothing more specific was
+ * set, and whenever what was set isn't a JPG/PNG — crawlers for WhatsApp,
+ * Facebook and LinkedIn link previews don't reliably render WebP, so a
+ * WebP content photo (e.g. a service/treatment's own image) is never used
+ * here even though it's a legitimate image elsewhere on the page.
+ */
+function og_image_meta(?string $path): array
+{
+    $default = 'assets/img/og/og-default.jpg';
+    $isDefault = empty($path) || !preg_match('/\.(jpe?g|png)$/i', $path);
+    $resolvedPath = $isDefault ? $default : $path;
+    $size = @getimagesize(dirname(__DIR__) . '/' . ltrim($resolvedPath, '/'));
+    return [
+        'path' => $resolvedPath,
+        'width' => $size[0] ?? 1200,
+        'height' => $size[1] ?? 630,
+        'is_default' => $isDefault,
+    ];
+}
+
 function get_treatments(bool $publishedOnly = true): array
 {
     $sql = 'SELECT * FROM treatments' . ($publishedOnly ? ' WHERE published = 1' : '') . ' ORDER BY sort_order ASC';

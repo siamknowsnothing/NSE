@@ -40,7 +40,11 @@ $useHeroVideo = $heroMediaType === 'video' && $heroVideoMp4 && $heroVideoWebm &&
 $whatsappSuffix = '';
 $officeHours = trim((string) setting('office_hours_text'));
 
-$ogImage = $seoOgImage ?? ($useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? 'assets/img/work/sewing-floor-spray-og.webp'));
+// Admin's own SEO share image if set, else the sitewide branded default
+// (assets/img/og/og-default.jpg, applied in header.php) — matching every
+// other page rather than falling back to the hero photo, which isn't
+// framed for a social-preview crop.
+$ogImage = $seoOgImage;
 $preloadImage = $useHeroVideo ? $heroVideoPoster : ($hero['image_path'] ?? null);
 
 include __DIR__ . '/app/partials/header.php';

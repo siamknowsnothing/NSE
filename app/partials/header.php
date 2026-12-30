@@ -29,7 +29,10 @@ if (is_preview_mode()) {
 <?php
 $canonicalPath = $canonicalPath ?? (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $canonicalUrl = base_url(ltrim($canonicalPath, '/'));
-$ogImage = $ogImage ?? (setting('logo_full_path') ?: setting('logo_path'));
+$ogImageMeta = og_image_meta($ogImage ?? null);
+$ogImageAlt = $ogImageMeta['is_default']
+    ? 'NS Ecological Services — pest control and cleaning in Dhaka and Chattogram'
+    : (string) ($pageTitle ?? setting('site_title'));
 ?>
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
 <?php if (setting('gsc_verification_code')): ?><meta name="google-site-verification" content="<?= e(setting('gsc_verification_code')) ?>"><?php endif; ?>
@@ -39,11 +42,15 @@ $ogImage = $ogImage ?? (setting('logo_full_path') ?: setting('logo_path'));
 <meta property="og:title" content="<?= e($pageTitle ?? setting('site_title')) ?>">
 <meta property="og:description" content="<?= e($metaDescription ?? '') ?>">
 <meta property="og:url" content="<?= e($canonicalUrl) ?>">
-<meta property="og:image" content="<?= e(base_url($ogImage)) ?>">
+<meta property="og:image" content="<?= e(base_url($ogImageMeta['path'])) ?>">
+<meta property="og:image:width" content="<?= e((string) $ogImageMeta['width']) ?>">
+<meta property="og:image:height" content="<?= e((string) $ogImageMeta['height']) ?>">
+<meta property="og:image:alt" content="<?= e($ogImageAlt) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($pageTitle ?? setting('site_title')) ?>">
 <meta name="twitter:description" content="<?= e($metaDescription ?? '') ?>">
-<meta name="twitter:image" content="<?= e(base_url($ogImage)) ?>">
+<meta name="twitter:image" content="<?= e(base_url($ogImageMeta['path'])) ?>">
+<meta name="twitter:image:alt" content="<?= e($ogImageAlt) ?>">
 <link rel="preload" as="font" type="font/woff2" href="<?= e(base_url('assets/fonts/dm-serif-display-latin-400-normal.woff2')) ?>" crossorigin>
 <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
 <?php if (!empty($extraStylesheets)): foreach ($extraStylesheets as $extraHref): ?>
