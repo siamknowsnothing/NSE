@@ -29,6 +29,19 @@ RewriteRule ^metform-form(/.*)?$ / [R=301,L]
 # Old WordPress media — no page-for-page equivalent, send to home.
 RewriteRule ^wp-content/uploads/ / [R=301,L]
 
+# --- safety redirects for common old/guessed URLs ---
+RewriteRule ^about-us/?$ /about [R=301,L]
+RewriteRule ^contact-us/?$ /contact [R=301,L]
+RewriteRule ^our-services/?$ /pest-control [R=301,L]
+RewriteRule ^service/?$ /pest-control [R=301,L]
+RewriteRule ^company/?$ /company-profile [R=301,L]
+RewriteRule ^our-company/?$ /company-profile [R=301,L]
+RewriteRule ^companyprofile/?$ /company-profile [R=301,L]
+RewriteRule ^company_profile/?$ /company-profile [R=301,L]
+RewriteRule ^company-info/?$ /company-profile [R=301,L]
+RewriteRule ^pest-control-service/?$ /pest-control [R=301,L]
+RewriteRule ^home/?$ / [R=301,L]
+
 # --- pretty URLs ---
 RewriteRule ^pest-control/?$ services.php [L]
 RewriteRule ^cleaning-service/?$ cleaning.php [L]
