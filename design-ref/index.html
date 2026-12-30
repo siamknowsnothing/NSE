@@ -32,9 +32,9 @@ img{display:block;max-width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- Header ---------- */
-.hdr{position:sticky;top:0;z-index:50;background:rgba(244,249,254,.92);backdrop-filter:saturate(1.4) blur(8px);transition:box-shadow .2s}
-.hdr.scrolled{box-shadow:0 1px 0 var(--line),0 6px 20px rgba(11,42,74,.06)}
-.hdr .wrap{display:flex;align-items:center;gap:24px;height:80px;max-width:1440px;padding:0 54px}
+.hdr{position:sticky;top:0;z-index:50}
+.hdr .wrap{display:flex;align-items:center;gap:24px;height:80px;max-width:1440px;padding:0 54px;background:rgba(244,249,254,.92);backdrop-filter:saturate(1.4) blur(8px);transition:box-shadow .2s}
+.hdr.scrolled .wrap{box-shadow:0 1px 0 var(--line),0 6px 20px rgba(11,42,74,.06)}
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto;flex:none;white-space:nowrap}
 .brand img{width:76px;height:auto;object-fit:contain}
 .brand b{display:block;font-weight:600;font-size:26px;letter-spacing:-.01em;line-height:1.1}
@@ -121,7 +121,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.9vw,4.75rem
 .burger svg{width:28px;height:28px}
 .mnav{display:none}
 .mnav.open{display:block;position:fixed;inset:68px 0 0;background:#fff;z-index:49;padding:12px var(--gutter) 24px;overflow:auto}
-.mnav a{display:block;font-size:20px;font-weight:500;padding:14px 0;border-bottom:1px solid var(--line)}
+.mnav>a{display:block;font-size:20px;font-weight:500;padding:14px 0;border-bottom:1px solid var(--line)}
+.mnav>a.on{color:var(--green-aa)}
 .mnav .mb{display:grid;gap:12px;margin-top:20px}
 .mnav .mb .btn{height:52px}
 

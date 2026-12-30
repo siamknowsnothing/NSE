@@ -1,36 +1,29 @@
-// Regression guard for a bug where the regular (non-.nsv2) site header's
-// outlined "Call us" button showed top + side borders but no bottom border.
+// Regression guard for the shared .nsv2 header's "Call us" button (the
+// outlined btn-out), now reused on every inner page (previously this header
+// was home-only; inner pages had a separate, now-removed .site-header).
 //
-// Root cause: .site-nav a { border-bottom: 2px solid transparent; ... }
-// (the rule that draws the green underline under active/hovered nav links)
-// is a descendant selector that also matched the <a class="btn btn--ghost">
-// "Call us" link, because it too lives inside .site-nav (in the sibling
-// .site-nav__actions div, not the <ul>). Its specificity (one class + one
-// type selector) beat .btn--ghost's single-class border-color rule for the
-// border-bottom-color sub-property specifically, so every other edge stayed
-// navy but the bottom edge reverted to transparent. The solid-fill WhatsApp
-// button next to it has no border to lose, so it looked unaffected.
+// Checks the two things that have broken here before:
+// 1. A border that renders on all four sides alike (a past bug had a
+//    nav-link rule silently overriding just the bottom edge to transparent).
+// 2. The button's box is fully inside the header and every ancestor that
+//    clips content (no overflow-driven clipping).
 //
-// Fixed by scoping the nav-link rule to `.site-nav > ul a`, which only
-// matches the actual nav items (top-level and submenu, both inside the
-// <ul>) and leaves the header action buttons alone.
+// At >=1024px the desktop .hbtns row holds the button directly (home-v2.css
+// only hides it below 768px, where the mobile nav panel's own copy in
+// .mnav .mb takes over) — so no menu needs opening above that width.
 const { test, expect } = require('@playwright/test');
 
 const BASE = 'http://localhost:8000';
 
-// Any inner page that uses the regular (non-.nsv2) header. Home is excluded:
-// its header is the separately-maintained, pixel-matched .nsv2 block.
-const INNER_PAGES = ['/about', '/pest-control', '/cleaning-service', '/company-profile', '/contact', '/privacy', '/this-page-does-not-exist'];
+// Inner pages that now share the exact .nsv2 header the homepage uses.
+const INNER_PAGES = ['/about', '/pest-control', '/cleaning-service', '/treatments', '/treatments/cockroach', '/company-profile', '/contact', '/privacy', '/this-page-does-not-exist'];
 
-const DESKTOP_WIDTHS = [1280, 1440, 1920];
+const DESKTOP_WIDTHS = [1024, 1280, 1440, 1920];
 
 /**
  * Walk up from `el` to <body>, and for every ancestor whose overflow (or
- * overflow-x/-y) is not "visible", assert el's box is fully inside it.
- * Also assert the button's own border renders on all four sides alike
- * (the actual bug: border-bottom-color silently overridden to transparent
- * while top/left/right stayed intact — a plain containment check can't see
- * that, since the button was never outside the header's logical bounds).
+ * overflow-x/-y) is not "visible", assert el's box is fully inside it. Also
+ * assert the button's own border renders on all four sides alike.
  */
 async function assertButtonFullyVisible(page, selector) {
   const result = await page.evaluate((sel) => {
@@ -74,7 +67,7 @@ async function assertButtonFullyVisible(page, selector) {
 
   const { border } = result;
   expect(parseFloat(border.bottomWidth), `${selector} border-bottom-width is 0`).toBeGreaterThan(0);
-  expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-top-color (${border.topColor}) — the bottom border is being overridden transparent`).toBe(border.topColor);
+  expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-top-color (${border.topColor})`).toBe(border.topColor);
   expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-left-color (${border.leftColor})`).toBe(border.leftColor);
   expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-right-color (${border.rightColor})`).toBe(border.rightColor);
 
@@ -89,9 +82,9 @@ for (const path of INNER_PAGES) {
       await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
 
-      const btnRect = await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
+      const btnRect = await assertButtonFullyVisible(page, '.nsv2 .hbtns .btn-out');
       const headerRect = await page.evaluate(() => {
-        const b = document.querySelector('.site-header').getBoundingClientRect();
+        const b = document.querySelector('.nsv2 .hdr').getBoundingClientRect();
         return { top: b.top, bottom: b.bottom };
       });
 
@@ -104,30 +97,15 @@ for (const path of INNER_PAGES) {
     });
   }
 
-  test(`Call us button fully bordered and not clipped on ${path} at 1024px (nav open)`, async ({ browser }) => {
-    // 1024px falls below the 1200px desktop-nav breakpoint, so the header
-    // uses its off-canvas mobile nav here; open it to reach the button.
-    const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1024, height: 900 } });
-    const page = await context.newPage();
-    await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.click('#navToggle');
-    await page.waitForTimeout(350);
-
-    await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
-
-    await context.close();
-  });
-
   test(`Call us button fully bordered and not clipped on ${path} at 390px (mobile nav open)`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    await page.click('#navToggle');
+    await page.click('#burger');
     await page.waitForTimeout(350);
 
-    await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
+    await assertButtonFullyVisible(page, '.nsv2 .mnav .mb .btn-out');
 
     await context.close();
   });

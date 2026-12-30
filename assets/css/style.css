@@ -116,47 +116,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .btn--whatsapp:hover { background: #126A2C; }
 .btn--small { padding: 9px 16px; min-height: 40px; font-size: .85rem; }
 
-/* ===== header ===== */
-.site-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.98); border-bottom: 1px solid transparent; transition: box-shadow .2s ease, border-color .2s ease; }
-.site-header.is-scrolled { border-color: var(--border); box-shadow: 0 4px 16px rgba(8,44,76,.06); }
-.site-header__inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 16px; }
-.site-header__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.site-header__brand img { border-radius: 6px; flex-shrink: 0; object-fit: contain; }
-.site-header__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
-.site-header__brand-name { font-family: var(--font-en); font-weight: 800; letter-spacing: -.01em; color: var(--navy); font-size: 1.15rem; }
-.site-header__brand-tag { font-size: .72rem; color: var(--ink-soft); font-weight: 500; }
-
-.nav-toggle { display: flex; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 8px; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; }
-.nav-toggle__bar { width: 24px; height: 2px; background: var(--navy); }
-
-.site-nav { display: flex; align-items: center; gap: 24px; }
-.site-nav > ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; align-items: center; }
-.site-nav > ul a { text-decoration: none; font-weight: 600; font-size: .95rem; color: var(--ink); padding: 8px 2px; border-bottom: 2px solid transparent; }
-.site-nav > ul a.is-active, .site-nav > ul a:hover { color: var(--navy); border-color: var(--green); }
-.has-submenu { position: relative; }
-.submenu-toggle { background: none; border: none; font: inherit; font-weight: 600; cursor: pointer; padding: 8px 2px; color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
-.submenu-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
-.submenu { list-style: none; margin: 0; padding: 10px; position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow); min-width: 190px; display: none; flex-direction: column; gap: 4px; }
-.has-submenu:hover .submenu, .has-submenu:focus-within .submenu { display: flex; }
-.submenu a { padding: 8px 10px; border-radius: 8px; border: none; }
-.submenu a:hover { background: var(--sky); }
-.site-nav__actions { display: flex; gap: 10px; margin-left: 10px; }
-.site-nav__actions .btn { height: 46px; min-height: 46px; padding: 0 20px; box-sizing: border-box; }
-
-@media (max-width: 1199px) {
-  .nav-toggle { display: flex; }
-  .site-nav { position: fixed; inset: 0 0 0 auto; width: min(320px, 85vw); background: #fff; transform: translateX(100%); transition: transform .25s ease; padding: 90px 24px 24px; overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0; }
-  .site-nav.is-open { transform: translateX(0); }
-  .site-nav > ul { flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; }
-  .site-nav ul li { width: 100%; }
-  .submenu { position: static; display: none; box-shadow: none; border: none; padding-left: 10px; }
-  .has-submenu.is-open .submenu { display: flex; }
-  .site-nav__actions { flex-direction: column; margin: 20px 0 0; width: 100%; }
-  .site-nav__actions .btn { width: 100%; }
-}
-@media (min-width: 1200px) {
-  .nav-toggle { display: none; }
-}
+/* ===== header =====
+   The site-wide header now reuses the .nsv2 block (assets/css/home-v2.css,
+   markup in app/partials/header.php) on every page, not just the homepage.
+   The old, separately-maintained regular header (.site-header / .site-nav /
+   .nav-toggle / .has-submenu / .submenu) that used to serve inner pages is
+   gone — nothing references those classes any more. */
 
 /* ===== hero (bare .hero / .hero__texture / .hero__trust-* / .hero__media--mobile /
    .hero__video-* removed with the old homepage hero — see home-v2.css and
@@ -678,7 +643,7 @@ html.js .floating-actions.is-visible { opacity: 1; transform: translateY(0); poi
 
 /* ===== print (Company Profile) ===== */
 @media print {
-  .site-header, .mobile-contact-bar, .floating-actions, .site-footer, video, .hero__wave-divider, .site-footer__wave { display: none !important; }
+  .nsv2 .hdr, .mobile-contact-bar, .floating-actions, .site-footer, video, .hero__wave-divider, .site-footer__wave { display: none !important; }
   /* nothing printable is interactive: a quote form, a search box and a
      "show all" toggle are useless on paper, so they're dropped rather than
      printed as empty boxes — the office address/phone cards that follow the
