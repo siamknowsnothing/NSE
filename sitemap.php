@@ -28,6 +28,9 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 <?php foreach ($treatments as $treatment): ?>
   <url>
     <loc><?= e(base_url('treatments/' . $treatment['slug'])) ?></loc>
+    <?php if (!empty($treatment['updated_at'])): ?>
+    <lastmod><?= e(date('Y-m-d', strtotime((string) $treatment['updated_at']))) ?></lastmod>
+    <?php endif; ?>
     <priority>0.7</priority>
   </url>
 <?php endforeach; ?>

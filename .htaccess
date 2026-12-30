@@ -1,9 +1,9 @@
 RewriteEngine On
 
-# Force https + www (leave commented out until SSL is confirmed live on WebX)
-# RewriteCond %{HTTPS} off [OR]
-# RewriteCond %{HTTP_HOST} !^www\. [NC]
-# RewriteRule ^(.*)$ https://www.nsecologicalservices.com/$1 [R=301,L]
+# --- canonical host: force https + non-www ---
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\.nsecologicalservices\.com$ [NC]
+RewriteRule ^(.*)$ https://nsecologicalservices.com/$1 [R=301,L]
 
 # --- old WordPress URL redirects ---
 RewriteRule ^services/pest-control/?$ /pest-control [R=301,L]
@@ -12,6 +12,22 @@ RewriteRule ^end-of-tenancy-cleaning/?$ /cleaning-service [R=301,L]
 RewriteRule ^office-cleaning/?$ /cleaning-service [R=301,L]
 RewriteRule ^school-cleaning/?$ /cleaning-service [R=301,L]
 RewriteRule ^commercial-cleaning/?$ /cleaning-service [R=301,L]
+
+# Old WordPress pages that already match our slugs 1:1 — normalise away the trailing slash.
+RewriteRule ^about/$ /about [R=301,L]
+RewriteRule ^contact/$ /contact [R=301,L]
+RewriteRule ^pest-control/$ /pest-control [R=301,L]
+RewriteRule ^cleaning-service/$ /cleaning-service [R=301,L]
+RewriteRule ^company-profile/$ /company-profile [R=301,L]
+
+# Old WordPress admin / login / feeds / form-builder pages
+RewriteRule ^wp-admin(/.*)?$ /admin [R=301,L]
+RewriteRule ^wp-login\.php$ /admin [R=301,L]
+RewriteRule (^|/)feed(/.*)?$ / [R=301,L]
+RewriteRule ^metform-form(/.*)?$ / [R=301,L]
+
+# Old WordPress media — no page-for-page equivalent, send to home.
+RewriteRule ^wp-content/uploads/ / [R=301,L]
 
 # --- pretty URLs ---
 RewriteRule ^pest-control/?$ services.php [L]
@@ -39,3 +55,5 @@ ErrorDocument 404 /404.php
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
+
+AddCharset UTF-8 .css .js
