@@ -119,7 +119,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* ===== header ===== */
 .site-header { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.98); border-bottom: 1px solid transparent; transition: box-shadow .2s ease, border-color .2s ease; }
 .site-header.is-scrolled { border-color: var(--border); box-shadow: 0 4px 16px rgba(8,44,76,.06); }
-.site-header__inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 16px; min-height: 94px; }
+.site-header__inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 16px; }
 .site-header__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .site-header__brand img { border-radius: 6px; flex-shrink: 0; object-fit: contain; }
 .site-header__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
@@ -131,8 +131,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 .site-nav { display: flex; align-items: center; gap: 24px; }
 .site-nav > ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; align-items: center; }
-.site-nav a { text-decoration: none; font-weight: 600; font-size: .95rem; color: var(--ink); padding: 8px 2px; border-bottom: 2px solid transparent; }
-.site-nav a.is-active, .site-nav a:hover { color: var(--navy); border-color: var(--green); }
+.site-nav > ul a { text-decoration: none; font-weight: 600; font-size: .95rem; color: var(--ink); padding: 8px 2px; border-bottom: 2px solid transparent; }
+.site-nav > ul a.is-active, .site-nav > ul a:hover { color: var(--navy); border-color: var(--green); }
 .has-submenu { position: relative; }
 .submenu-toggle { background: none; border: none; font: inherit; font-weight: 600; cursor: pointer; padding: 8px 2px; color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
 .submenu-toggle::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }

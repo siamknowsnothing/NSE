@@ -1,13 +1,19 @@
 // Regression guard for a bug where the regular (non-.nsv2) site header's
-// outlined "Call us" button had its bottom border rendered as clipped on
-// some displays, caused by the header row's height being derived from mixed
-// intrinsic content (logo image + two lines of brand text) and landing the
-// vertically-centred button at a fractional CSS-pixel offset. Fixed by
-// giving .site-header__inner an integer min-height in assets/css/style.css.
+// outlined "Call us" button showed top + side borders but no bottom border.
 //
-// This test checks the general, durable property asked for: the button's
-// bounding box must be fully inside the header and inside every ancestor
-// that clips its content — not the specific pixel values of the fix.
+// Root cause: .site-nav a { border-bottom: 2px solid transparent; ... }
+// (the rule that draws the green underline under active/hovered nav links)
+// is a descendant selector that also matched the <a class="btn btn--ghost">
+// "Call us" link, because it too lives inside .site-nav (in the sibling
+// .site-nav__actions div, not the <ul>). Its specificity (one class + one
+// type selector) beat .btn--ghost's single-class border-color rule for the
+// border-bottom-color sub-property specifically, so every other edge stayed
+// navy but the bottom edge reverted to transparent. The solid-fill WhatsApp
+// button next to it has no border to lose, so it looked unaffected.
+//
+// Fixed by scoping the nav-link rule to `.site-nav > ul a`, which only
+// matches the actual nav items (top-level and submenu, both inside the
+// <ul>) and leaves the header action buttons alone.
 const { test, expect } = require('@playwright/test');
 
 const BASE = 'http://localhost:8000';
@@ -18,16 +24,15 @@ const INNER_PAGES = ['/about', '/pest-control', '/cleaning-service', '/company-p
 
 const DESKTOP_WIDTHS = [1280, 1440, 1920];
 
-function rect(el) {
-  const b = el.getBoundingClientRect();
-  return { top: b.top, bottom: b.bottom, left: b.left, right: b.right };
-}
-
 /**
  * Walk up from `el` to <body>, and for every ancestor whose overflow (or
  * overflow-x/-y) is not "visible", assert el's box is fully inside it.
+ * Also assert the button's own border renders on all four sides alike
+ * (the actual bug: border-bottom-color silently overridden to transparent
+ * while top/left/right stayed intact — a plain containment check can't see
+ * that, since the button was never outside the header's logical bounds).
  */
-async function assertNotClippedByAncestors(page, selector) {
+async function assertButtonFullyVisible(page, selector) {
   const result = await page.evaluate((sel) => {
     const el = document.querySelector(sel);
     if (!el) return { found: false };
@@ -51,23 +56,40 @@ async function assertNotClippedByAncestors(page, selector) {
       }
       ancestor = ancestor.parentElement;
     }
-    return { found: true, elRect, violations };
+    const btnCs = getComputedStyle(el);
+    return {
+      found: true,
+      elRect,
+      violations,
+      border: {
+        topWidth: btnCs.borderTopWidth, topColor: btnCs.borderTopColor,
+        bottomWidth: btnCs.borderBottomWidth, bottomColor: btnCs.borderBottomColor,
+        leftColor: btnCs.borderLeftColor, rightColor: btnCs.borderRightColor,
+      },
+    };
   }, selector);
 
   expect(result.found, `${selector} should exist on the page`).toBe(true);
   expect(result.violations, `${selector} is clipped by an ancestor: ${JSON.stringify(result.violations)}`).toEqual([]);
+
+  const { border } = result;
+  expect(parseFloat(border.bottomWidth), `${selector} border-bottom-width is 0`).toBeGreaterThan(0);
+  expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-top-color (${border.topColor}) — the bottom border is being overridden transparent`).toBe(border.topColor);
+  expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-left-color (${border.leftColor})`).toBe(border.leftColor);
+  expect(border.bottomColor, `${selector} border-bottom-color (${border.bottomColor}) doesn't match border-right-color (${border.rightColor})`).toBe(border.rightColor);
+
   return result.elRect;
 }
 
 for (const path of INNER_PAGES) {
   for (const width of DESKTOP_WIDTHS) {
-    test(`Call us button not clipped on ${path} at ${width}px`, async ({ browser }) => {
+    test(`Call us button fully bordered and not clipped on ${path} at ${width}px`, async ({ browser }) => {
       const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height: 900 } });
       const page = await context.newPage();
       await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
 
-      const btnRect = await assertNotClippedByAncestors(page, '.site-nav__actions .btn--ghost');
+      const btnRect = await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
       const headerRect = await page.evaluate(() => {
         const b = document.querySelector('.site-header').getBoundingClientRect();
         return { top: b.top, bottom: b.bottom };
@@ -78,25 +100,11 @@ for (const path of INNER_PAGES) {
       expect(btnRect.top).toBeGreaterThan(headerRect.top);
       expect(btnRect.bottom).toBeLessThan(headerRect.bottom);
 
-      // The actual bug this guards against wasn't DOM-level clipping (no
-      // ancestor had overflow set, and the button stayed inside the header's
-      // bounds even when broken) — it was the button's box landing at a
-      // fractional CSS-pixel offset because .site-header__inner's height was
-      // derived from mixed intrinsic content instead of a fixed value. On a
-      // display with a non-integer device-pixel ratio, that fractional
-      // offset makes the browser snap the button's thin 2px border to the
-      // physical pixel grid asymmetrically, shaving a row of pixels off one
-      // edge (usually the bottom) while the solid-fill WhatsApp button next
-      // to it shows nothing wrong. A plain containment check can't see that,
-      // so assert directly that the row centers on whole pixels.
-      expect(Number.isInteger(btnRect.top), `Call us button top (${btnRect.top}) is not an integer CSS pixel — will mis-render its border on fractional-DPR displays`).toBe(true);
-      expect(Number.isInteger(btnRect.bottom), `Call us button bottom (${btnRect.bottom}) is not an integer CSS pixel — will mis-render its border on fractional-DPR displays`).toBe(true);
-
       await context.close();
     });
   }
 
-  test(`Call us button not clipped on ${path} at 1024px (nav open)`, async ({ browser }) => {
+  test(`Call us button fully bordered and not clipped on ${path} at 1024px (nav open)`, async ({ browser }) => {
     // 1024px falls below the 1200px desktop-nav breakpoint, so the header
     // uses its off-canvas mobile nav here; open it to reach the button.
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1024, height: 900 } });
@@ -106,12 +114,12 @@ for (const path of INNER_PAGES) {
     await page.click('#navToggle');
     await page.waitForTimeout(350);
 
-    await assertNotClippedByAncestors(page, '.site-nav__actions .btn--ghost');
+    await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
 
     await context.close();
   });
 
-  test(`Call us button not clipped on ${path} at 390px (mobile nav open)`, async ({ browser }) => {
+  test(`Call us button fully bordered and not clipped on ${path} at 390px (mobile nav open)`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
@@ -119,7 +127,7 @@ for (const path of INNER_PAGES) {
     await page.click('#navToggle');
     await page.waitForTimeout(350);
 
-    await assertNotClippedByAncestors(page, '.site-nav__actions .btn--ghost');
+    await assertButtonFullyVisible(page, '.site-nav__actions .btn--ghost');
 
     await context.close();
   });
