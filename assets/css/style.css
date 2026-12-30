@@ -122,9 +122,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; gap: 16px; }
 .site-header__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .site-header__brand img { border-radius: 6px; flex-shrink: 0; }
+.site-header__brand img.site-header__brand-logo-full { display: none; }
 .site-header__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .site-header__brand-name { font-family: var(--font-en); font-weight: 800; letter-spacing: -.01em; color: var(--navy); font-size: 1.15rem; }
 .site-header__brand-tag { font-size: .72rem; color: var(--ink-soft); font-weight: 500; }
+@media (min-width: 900px) {
+  .site-header__brand img.site-header__brand-logo-full { display: block; width: auto; height: 84px; object-fit: contain; border-radius: 0; }
+  .site-header__brand-logo-mark, .site-header__brand-text { display: none; }
+}
 
 .nav-toggle { display: flex; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 8px; min-height: 44px; min-width: 44px; align-items: center; justify-content: center; }
 .nav-toggle__bar { width: 24px; height: 2px; background: var(--navy); }
